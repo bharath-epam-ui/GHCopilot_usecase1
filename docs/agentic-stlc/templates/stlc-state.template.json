@@ -1,0 +1,32 @@
+{
+  "storyKey": "KT-XX",
+  "inputFormat": "jira",
+  "pipelineVersion": "1.0.0",
+  "branchName": "",
+  "startedAt": "",
+  "lastUpdatedAt": "",
+  "stages": {
+    "input-analysis":    { "status": "pending" },
+    "test-plan":         { "status": "pending" },
+    "test-case-design":  { "status": "pending" },
+    "implementation":    { "status": "pending" },
+    "execution":         { "status": "pending" },
+    "defect-triage":     { "status": "pending" },
+    "metrics-dashboard": { "status": "pending" },
+    "pr":                { "status": "pending" }
+  },
+  "metrics": {
+    "testCasesDesigned": 0,
+    "testCasesImplemented": 0,
+    "testCasesPassed": 0,
+    "testCasesFailed": 0,
+    "defectsFound": 0,
+    "coveragePercent": 0
+  },
+  "approvalGates": {
+    "testPlanApproved": false,
+    "testCasesApproved": false,
+    "defectDispositionApproved": false,
+    "metricsApproved": false
+  }
+}

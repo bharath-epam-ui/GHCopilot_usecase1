@@ -1,0 +1,44 @@
+#!/bin/bash
+# STLC post-commit hook
+# After every commit, tallies the current repo test count and appends
+# a snapshot entry to docs/agentic-stlc/metrics/metrics-history.json.
+
+METRICS_DIR="docs/agentic-stlc/metrics"
+HISTORY_FILE="$METRICS_DIR/metrics-history.json"
+
+# Only run if the metrics directory exists (pipeline has been initialized)
+if [ ! -d "$METRICS_DIR" ]; then exit 0; fi
+
+COMMIT=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
+TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+# Count all test files and test cases in the repo (excluding node_modules and .next)
+TOTAL_TEST_FILES=$(
+  find . \( -name "*.test.ts" -o -name "*.test.js" -o -name "*.spec.ts" -o -name "*.spec.js" \) \
+    -not -path "*/node_modules/*" -not -path "*/.next/*" 2>/dev/null | wc -l | tr -d ' '
+)
+TOTAL_TESTS=$(
+  grep -rE --include="*.test.ts" --include="*.test.js" --include="*.spec.ts" --include="*.spec.js" \
+    '(it|test)\(' . 2>/dev/null \
+    | grep -v node_modules | grep -v ".next" | wc -l | tr -d ' '
+)
+
+ENTRY="{\"commit\":\"$COMMIT\",\"timestamp\":\"$TIMESTAMP\",\"testFilesTotal\":$TOTAL_TEST_FILES,\"testCasesTotal\":$TOTAL_TESTS}"
+
+# Append to metrics-history.json (requires Node.js; silently skipped if unavailable)
+if command -v node &>/dev/null; then
+  node -e "
+  const fs = require('fs');
+  const file = '$HISTORY_FILE';
+  try {
+    const existing = JSON.parse(fs.readFileSync(file, 'utf8') || '[]');
+    existing.push($ENTRY);
+    fs.writeFileSync(file, JSON.stringify(existing, null, 2));
+  } catch (e) {
+    // If file doesn't exist or is malformed, start fresh
+    fs.writeFileSync(file, JSON.stringify([$ENTRY], null, 2));
+  }
+  " 2>/dev/null && echo "📊 Test snapshot: $TOTAL_TEST_FILES test files | $TOTAL_TESTS test cases → metrics-history.json updated"
+fi
+
+exit 0

@@ -1,0 +1,23 @@
+#!/bin/bash
+# STLC pre-commit hook
+# Counts staged test cases; blocks commits that stage test files with zero test cases.
+
+STAGED_TEST_FILES=$(git diff --cached --name-only | grep -cE '\.(test|spec)\.(ts|js|tsx|jsx)$' || true)
+STAGED_TEST_CASES=$(git diff --cached | grep -cE '^\+\s*(it|test)\(' || true)
+
+if [ "$STAGED_TEST_FILES" -gt 0 ]; then
+  echo "🧪 Test files staged: $STAGED_TEST_FILES | Test cases added: $STAGED_TEST_CASES"
+
+  if [ "$STAGED_TEST_CASES" -eq 0 ]; then
+    echo ""
+    echo "❌ COMMIT BLOCKED: Test files staged but no test cases (it()/test() calls) found in diff."
+    echo "   Add at least one test case or use 'git commit --no-verify' to bypass."
+    exit 1
+  fi
+
+  # Save counts for prepare-commit-msg hook
+  printf "STAGED_TEST_FILES=%s\nSTAGED_TEST_CASES=%s\n" \
+    "$STAGED_TEST_FILES" "$STAGED_TEST_CASES" > .git/STLC_STAGED_METRICS
+fi
+
+exit 0

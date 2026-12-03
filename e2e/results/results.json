@@ -1,0 +1,118 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\bharathwaj_arunachal\\Documents\\ClaudeCodeLearn\\GHCopilot_Kata\\Agentic_AI\\GHCopilot_usecase1\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--list",
+      "--pass-with-no-tests"
+    ],
+    "configFile": "C:\\Users\\bharathwaj_arunachal\\Documents\\ClaudeCodeLearn\\GHCopilot_Kata\\Agentic_AI\\GHCopilot_usecase1\\playwright.config.ts",
+    "rootDir": "C:/Users/bharathwaj_arunachal/Documents/ClaudeCodeLearn/GHCopilot_Kata/Agentic_AI/GHCopilot_usecase1/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/bharathwaj_arunachal/Documents/ClaudeCodeLearn/GHCopilot_Kata/Agentic_AI/GHCopilot_usecase1/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/bharathwaj_arunachal/Documents/ClaudeCodeLearn/GHCopilot_Kata/Agentic_AI/GHCopilot_usecase1/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\bharathwaj_arunachal\\Documents\\ClaudeCodeLearn\\GHCopilot_Kata\\Agentic_AI\\GHCopilot_usecase1\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "chromium",
+        "testDir": "C:\\Users\\bharathwaj_arunachal\\Documents\\ClaudeCodeLearn\\GHCopilot_Kata\\Agentic_AI\\GHCopilot_usecase1\\e2e",
+        "snapshotDir": "C:\\Users\\bharathwaj_arunachal\\Documents\\ClaudeCodeLearn\\GHCopilot_Kata\\Agentic_AI\\GHCopilot_usecase1\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:3000",
+          "trace": "on-first-retry",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "e2e/results"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e/results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 11,
+    "webServer": {
+      "command": "npm run dev",
+      "url": "http://localhost:3000",
+      "reuseExistingServer": true,
+      "timeout": 30000
+    }
+  },
+  "suites": [],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-02T10:49:36.119Z",
+    "duration": 10.289999999999964,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

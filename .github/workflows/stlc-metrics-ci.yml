@@ -1,0 +1,93 @@
+name: STLC Metrics CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "stlc-metrics-ci"
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract STLC metrics from git log
+        run: |
+          node -e "
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const path = require('path');
+
+          const log = execSync('git log --all --format=%x00%H|%cI|%B%x00').toString();
+          const entries = [];
+          const re = /\[STLC-METRICS\]([\s\S]*?)\[\/STLC-METRICS\]/g;
+
+          for (const c of log.split('\x00').filter(Boolean)) {
+            const pipeIdx = c.indexOf('|');
+            const pipe2Idx = c.indexOf('|', pipeIdx + 1);
+            if (pipeIdx === -1 || pipe2Idx === -1) continue;
+            const hash = c.slice(0, pipeIdx).trim();
+            const ts = c.slice(pipeIdx + 1, pipe2Idx).trim();
+            const body = c.slice(pipe2Idx + 1);
+            let m;
+            while ((m = re.exec(body)) !== null) {
+              const obj = { commit: hash, timestamp: ts };
+              m[1].trim().split('\n').forEach(l => {
+                const colonIdx = l.indexOf(':');
+                if (colonIdx === -1) return;
+                const k = l.slice(0, colonIdx).trim();
+                const v = l.slice(colonIdx + 1).trim();
+                if (k && v) obj[k] = isNaN(Number(v)) ? v : Number(v);
+              });
+              entries.push(obj);
+            }
+          }
+
+          const dir = 'docs/agentic-stlc/metrics';
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(
+            path.join(dir, 'metrics-history.json'),
+            JSON.stringify(entries, null, 2)
+          );
+          console.log('Extracted', entries.length, 'metric entries');
+          "
+
+      - name: Commit updated metrics-history.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/agentic-stlc/metrics/metrics-history.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(metrics): sync metrics-history.json [skip ci]"
+            git push
+          else
+            echo "No changes to commit"
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload metrics folder as Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/agentic-stlc/metrics
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

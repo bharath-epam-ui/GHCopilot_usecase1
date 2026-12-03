@@ -1,0 +1,175 @@
+name: STLC Metrics ETL → Grafana
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # daily at 00:00 UTC
+  workflow_dispatch:        # also triggerable manually from the Actions tab
+
+jobs:
+  etl-to-grafana:
+    runs-on: ubuntu-latest
+    # This job is a no-op if Grafana secrets are not configured.
+    # Set GRAFANA_REMOTE_WRITE_URL and GRAFANA_API_KEY in repo Settings → Secrets → Actions.
+    # Auth uses HTTP Basic: username = GRAFANA_INSTANCE_ID (numeric), password = GRAFANA_API_KEY.
+
+    steps:
+      - name: Checkout (full history to scan all commits)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract metrics and push to Grafana Cloud (Prometheus Remote Write)
+        env:
+          GRAFANA_REMOTE_WRITE_URL: ${{ secrets.GRAFANA_REMOTE_WRITE_URL }}
+          GRAFANA_INSTANCE_ID: ${{ secrets.GRAFANA_INSTANCE_ID }}
+          GRAFANA_API_KEY: ${{ secrets.GRAFANA_API_KEY }}
+        run: |
+          node -e "
+          const { execSync } = require('child_process');
+          const https = require('https');
+          const { URL } = require('url');
+
+          // Skip if Grafana secrets are not set
+          if (!process.env.GRAFANA_REMOTE_WRITE_URL || !process.env.GRAFANA_API_KEY || !process.env.GRAFANA_INSTANCE_ID) {
+            console.log('Grafana secrets not configured — skipping ETL.');
+            console.log('Add GRAFANA_REMOTE_WRITE_URL, GRAFANA_INSTANCE_ID, GRAFANA_API_KEY in repo Settings → Secrets → Actions.');
+            process.exit(0);
+          }
+
+          // Extract all [STLC-METRICS] entries from git log
+          const log = execSync('git log --all --format=%x00%H|%cI|%B%x00').toString();
+          const entries = [];
+          const re = /\[STLC-METRICS\]([\s\S]*?)\[\/STLC-METRICS\]/g;
+
+          for (const c of log.split('\x00').filter(Boolean)) {
+            const pipeIdx = c.indexOf('|');
+            const pipe2Idx = c.indexOf('|', pipeIdx + 1);
+            if (pipeIdx === -1 || pipe2Idx === -1) continue;
+            const hash = c.slice(0, pipeIdx).trim();
+            const ts = c.slice(pipeIdx + 1, pipe2Idx).trim();
+            const body = c.slice(pipe2Idx + 1);
+            let m;
+            while ((m = re.exec(body)) !== null) {
+              const obj = { commit: hash, timestamp: new Date(ts).getTime() };
+              m[1].trim().split('\n').forEach(l => {
+                const colonIdx = l.indexOf(':');
+                if (colonIdx === -1) return;
+                const k = l.slice(0, colonIdx).trim();
+                const v = l.slice(colonIdx + 1).trim();
+                if (k && v) obj[k] = isNaN(Number(v)) ? v : Number(v);
+              });
+              entries.push(obj);
+            }
+          }
+
+          if (entries.length === 0) {
+            console.log('No [STLC-METRICS] blocks found in git log. Nothing to push.');
+            process.exit(0);
+          }
+
+          // ── Build Prometheus remote-write payload (protobuf-like text format) ──
+          // Grafana Cloud Mimir accepts the standard Prometheus remote write protocol.
+          // We use the simpler HTTP POST with snappy-compressed protobuf, but since
+          // that requires native deps, we use the OpenMetrics text format via the
+          // Mimir push endpoint that accepts plain text metrics.
+          //
+          // Format: https://<stack>.grafana.net/api/v1/push (OpenMetrics text format)
+          // Each line: metric_name{labels} value timestamp_ms
+          const NUMERIC_FIELDS = [
+            'testFilesAdded','testCasesAdded','testFilesTotal','testCasesTotal',
+            'passed','failed','skipped','defectsFound','coveragePercent'
+          ];
+
+          const lines = [];
+          for (const e of entries) {
+            if (!e.storyKey) continue;
+            const storyLabel = String(e.storyKey).replace(/[^a-zA-Z0-9_]/g, '_');
+            const commitLabel = String(e.commit || 'unknown').slice(0, 8);
+            const tsMs = e.timestamp || Date.now();
+            for (const field of NUMERIC_FIELDS) {
+              if (e[field] === undefined || isNaN(e[field])) continue;
+              lines.push(
+                'stlc_' + field +
+                '{storyKey=\"' + storyLabel + '\",commit=\"' + commitLabel + '\"} ' +
+                Math.round(e[field]) + ' ' + tsMs
+              );
+            }
+          }
+
+          if (lines.length === 0) {
+            console.log('No valid numeric metric entries found. Nothing to push.');
+            process.exit(0);
+          }
+
+          const payload = lines.join('\n') + '\n';
+          console.log('Pushing', lines.length, 'metric lines to Grafana Cloud...');
+          console.log('Sample:', lines[0]);
+
+          // Basic auth: username = Instance ID (numeric), password = API key
+          const credentials = Buffer.from(
+            process.env.GRAFANA_INSTANCE_ID + ':' + process.env.GRAFANA_API_KEY
+          ).toString('base64');
+
+          const url = new URL(process.env.GRAFANA_REMOTE_WRITE_URL);
+          const body = Buffer.from(payload, 'utf8');
+
+          const req = https.request({
+            hostname: url.hostname,
+            path: url.pathname + (url.search || ''),
+            method: 'POST',
+            headers: {
+              'Authorization': 'Basic ' + credentials,
+              'Content-Type': 'text/plain',
+              'Content-Length': body.length,
+              'X-Scope-OrgID': process.env.GRAFANA_INSTANCE_ID
+            }
+          }, res => {
+            let data = '';
+            res.on('data', chunk => data += chunk);
+            res.on('end', () => {
+              if (res.statusCode >= 200 && res.statusCode < 300) {
+                console.log('Grafana push successful. Status:', res.statusCode);
+              } else {
+                console.error('Grafana push failed. Status:', res.statusCode, 'Body:', data);
+                process.exit(1);
+              }
+            });
+          });
+
+          req.on('error', err => {
+            console.error('Grafana push error:', err.message);
+            process.exit(1);
+          });
+
+          req.write(body);
+          req.end();
+          "
+
+# ─────────────────────────────────────────────────────────────
+# Grafana Cloud Setup (one-time, ~10 minutes)
+# ─────────────────────────────────────────────────────────────
+# 1. Sign up at https://grafana.com (free tier is permanent — the 14-day countdown
+#    is a Pro trial; after it expires your stack stays on the free tier)
+#
+# 2. Find your stack details:
+#    grafana.com → Sign in → My Account → your stack → Details
+#    Under "Mimir" section, copy:
+#      • Remote Write Endpoint  (e.g. https://prometheus-prod-XX.grafana.net/api/prom/push)
+#      • Username / Instance ID (a numeric value like 123456)
+#
+# 3. Create an API key:
+#    In your Grafana stack → Administration → Users and access → Service accounts
+#    Create service account with role "MetricsPublisher" → generate token
+#
+# 4. Add three secrets to this GitHub repo (Settings → Secrets → Actions):
+#    GRAFANA_REMOTE_WRITE_URL  = the Remote Write Endpoint from step 2
+#    GRAFANA_INSTANCE_ID       = the numeric Instance ID / Username from step 2
+#    GRAFANA_API_KEY            = the service account token from step 3
+#
+# 5. In Grafana Cloud, add a Prometheus data source pointing to your Mimir stack.
+#    Then create a dashboard with:
+#    • Time series: stlc_testCasesTotal   — cumulative test growth
+#    • Bar gauge:   stlc_passed / stlc_failed grouped by storyKey label
+#    • Stat tile:   latest stlc_testCasesTotal
+#    • Stat tile:   latest stlc_defectsFound
+#    • Time series: stlc_coveragePercent over time

@@ -1,0 +1,45 @@
+#!/bin/bash
+# STLC prepare-commit-msg hook
+# Appends a [STLC-METRICS] block to the commit message when test files are staged.
+# Only runs when STLC_STAGED_METRICS exists (written by pre-commit).
+
+METRICS_FILE=".git/STLC_STAGED_METRICS"
+if [ ! -f "$METRICS_FILE" ]; then exit 0; fi
+
+# Source the counts written by pre-commit
+# shellcheck source=/dev/null
+source "$METRICS_FILE"
+
+# Count totals across the whole repo (excluding node_modules and .next)
+TOTAL_TEST_FILES=$(
+  find . \( -name "*.test.ts" -o -name "*.test.js" -o -name "*.spec.ts" -o -name "*.spec.js" \) \
+    -not -path "*/node_modules/*" -not -path "*/.next/*" 2>/dev/null | wc -l | tr -d ' '
+)
+TOTAL_TESTS=$(
+  grep -rE --include="*.test.ts" --include="*.test.js" --include="*.spec.ts" --include="*.spec.js" \
+    '(it|test)\(' . 2>/dev/null \
+    | grep -v node_modules | grep -v ".next" | wc -l | tr -d ' '
+)
+TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+# Try to extract story key from the current branch name (e.g. feature/kt-12-... → KT-12)
+STORY_KEY=$(git branch --show-current 2>/dev/null | grep -oiE '[A-Z]+-[0-9]+' | head -1 | tr '[:lower:]' '[:upper:]' || echo "UNKNOWN")
+
+# Append [STLC-METRICS] block to the commit message file (first argument to this hook)
+cat >> "$1" <<EOF
+
+
+[STLC-METRICS]
+storyKey: $STORY_KEY
+testFilesAdded: $STAGED_TEST_FILES
+testCasesAdded: $STAGED_TEST_CASES
+testFilesTotal: $TOTAL_TEST_FILES
+testCasesTotal: $TOTAL_TESTS
+timestamp: $TIMESTAMP
+[/STLC-METRICS]
+EOF
+
+# Clean up
+rm -f "$METRICS_FILE"
+
+exit 0
