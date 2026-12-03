@@ -89,7 +89,7 @@ Write the updated array back to the file.
 
 ---
 
-## Step 3 — Produce `docs/agentic-stlc/metrics/dashboard.html`
+## Step 3 — Produce `docs/agentic-stlc/metrics/index.html`
 
 Generate a complete, self-contained HTML file with ALL data embedded as JavaScript variables (no runtime fetching). Requirements:
 
@@ -142,7 +142,7 @@ Color: completed stages in blue, failed in red.
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STLC Dashboard — {KEY}</title>
+  <title>STLC Dashboard — {KEY} | GHCopilot_usecase1</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     /* CSS variables for theming */

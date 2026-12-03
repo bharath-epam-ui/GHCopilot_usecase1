@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STLC Dashboard</title>
+  <style>
+    :root { --bg: #0f172a; --surface: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 40px; max-width: 520px; width: 100%; text-align: center; }
+    .icon { font-size: 3rem; margin-bottom: 16px; }
+    h1 { font-size: 1.4rem; margin-bottom: 8px; }
+    p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px; }
+    code { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.85rem; color: var(--accent); }
+    .steps { text-align: left; background: var(--bg); border-radius: 8px; padding: 16px 20px; margin-top: 20px; }
+    .steps li { color: var(--muted); font-size: 0.875rem; line-height: 1.8; list-style: decimal; margin-left: 16px; }
+    .steps li strong { color: var(--text); }
+    .badge { display: inline-block; background: #166534; color: #86efac; border-radius: 999px; font-size: 0.75rem; padding: 2px 10px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">📊</div>
+    <span class="badge">Agentic STLC Pipeline</span>
+    <h1>Dashboard Not Yet Generated</h1>
+    <p>
+      The STLC metrics dashboard will appear here automatically after the pipeline runs for the first time.
+      This page is replaced by a full interactive dashboard (Chart.js charts, traceability matrix, defect log)
+      when Stage 7 completes.
+    </p>
+    <div class="steps">
+      <ol>
+        <li>Open VS Code with the <strong>GHCopilot_usecase1</strong> workspace</li>
+        <li>Switch Copilot Chat to <strong>Agent mode</strong></li>
+        <li>Run: <code>@stlc-orchestrator KT-STLC-01</code></li>
+        <li>Approve gates when prompted and let the pipeline complete</li>
+        <li>After Stage 8 pushes to main, this page auto-updates</li>
+      </ol>
+    </div>
+    <p style="margin-top:20px; font-size:0.8rem;">
+      Raw data: <a href="metrics-history.json" style="color:var(--accent)">metrics-history.json</a>
+    </p>
+  </div>
+</body>
+</html>

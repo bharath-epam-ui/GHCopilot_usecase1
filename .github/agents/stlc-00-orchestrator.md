@@ -87,7 +87,7 @@ For other actions, use these slash commands in Copilot Chat:
 | 4 — Test Implementation | `stlc-04-test-implementation.md` | `04-implementation-log.md` |
 | 5 — Test Execution | `stlc-05-test-execution.md` | `05-execution-report.md` |
 | 6 — Defect Triage | `stlc-06-defect-triage.md` | `06-defect-report.md` |
-| 7 — Metrics Dashboard | `stlc-07-metrics-dashboard.md` | `07-metrics-summary.md` + `docs/agentic-stlc/metrics/dashboard.html` |
+| 7 — Metrics Dashboard | `stlc-07-metrics-dashboard.md` | `07-metrics-summary.md` + `docs/agentic-stlc/metrics/index.html` |
 | 8 — PR | `stlc-08-pr.md` | `08-pr-description.md` |
 
 ---
@@ -114,7 +114,7 @@ Pause after these stages and wait for explicit user approval:
 | Stage 2 — Test Plan | Soft gate | "Test plan written. Review `02-test-plan.md`. Type **proceed** to design test cases or **revise** to adjust strategy." |
 | Stage 3 — Test Case Design | **Hard gate** | "Test cases designed ({N} cases). Review `03-test-cases.md`. Type **proceed** to implement tests or **revise** to request changes." Mark `approvalGates.testCasesApproved = true` on proceed. |
 | Stage 6 — Defect Triage | **Hard gate** | "Defect triage complete. Verdict: [Go/No-Go from report]. Type **proceed** to generate dashboard or **fix** to address blockers first." Mark `approvalGates.defectDispositionApproved = true` on proceed. |
-| Stage 7 — Metrics Dashboard | **Hard gate** | "Metrics dashboard generated at `docs/agentic-stlc/metrics/dashboard.html`. Type **proceed** to create PR or **stop** to pause." Mark `approvalGates.metricsApproved = true` on proceed. |
+| Stage 7 — Metrics Dashboard | **Hard gate** | "Metrics dashboard generated. Live URL: https://bharath-epam-ui.github.io/GHCopilot_usecase1/ (updates after PR merges to main). Type **proceed** to create PR or **stop** to pause." Mark `approvalGates.metricsApproved = true` on proceed. |
 
 If a gate condition is **No-Go**: stop the pipeline, list the blocking issues, and wait for the user to fix them before re-running that stage. Do not auto-advance.
 
