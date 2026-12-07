@@ -21,7 +21,7 @@ Stage 7 of the Agentic STLC pipeline. Generates HTML metrics dashboard and updat
 2. Read the Summary sections of artifacts 01, 03, 05, 06 (not full content — summaries only)
 3. Read the Traceability Matrix section from `03-test-cases.md`
 4. Read the Coverage Report section from `05-execution-report.md`
-5. Read `docs/agentic-stlc/artifacts/{KEY}/stlc-state.json` for timing and token data
+5. Read `docs/agentic-stlc/artifacts/{KEY}/stlc-state.json` for timing and artifact size data
 6. Read `docs/agentic-stlc/metrics/metrics-history.json` for historical trend data
 
 ---
@@ -100,8 +100,18 @@ Generate a complete, self-contained HTML file with ALL data embedded as JavaScri
 
 **Dashboard sections (in order):**
 
-### 1 — Run Header
-Story key, run date, pipeline version "1.0.0", total pipeline duration in minutes.
+### 1 — Run Header + Stat Strip
+One row of large stat tiles (story key, run date, pipeline version "1.0.0") followed immediately by a stat strip of 5 key numbers in coloured tiles:
+
+| Tile | Value | Colour |
+|---|---|---|
+| Test Cases | total designed | blue |
+| Passed | count | green |
+| Failed | count | red (gray if 0) |
+| Defects | count | orange (gray if 0) |
+| Total Duration | sum of all stage durationMs as `Xm Ys` | purple |
+
+If `durationMs` is 0 for all stages (orchestrator did not record timing), show `—` instead of a duration.
 
 ### 2 — Test Case Breakdown
 Bar chart with 4 groups (Unit, Integration, API, E2E).
@@ -130,10 +140,25 @@ Two lines: testCasesTotal (blue) and pass rate % (green).
 X-axis: timestamps formatted as YYYY-MM-DD.
 If only 1 entry: show "Insufficient data for trend — run the pipeline again on a future story."
 
-### 8 — Pipeline Timing
-Horizontal bar chart showing duration per stage in minutes.
-Data from stlc-state.json stages[*].durationMs / 60000.
-Color: completed stages in blue, failed in red.
+### 8 — Pipeline Run Detail
+Two parts:
+
+**Part A — Timing chart**: Horizontal bar chart, one bar per stage, showing duration in seconds (not minutes — stages are short).
+- Data: `stlc-state.json stages[*].durationMs / 1000`
+- Color: completed = `#3b82f6` (blue), failed = `#ef4444` (red), pending/skipped = `#9ca3af` (gray)
+- If all durationMs are 0: replace chart with a note "Timing not recorded — orchestrator did not write startedAt/completedAt"
+
+**Part B — Stage detail table**: Below the chart, an HTML table with one row per stage:
+
+| Column | Source |
+|---|---|
+| Stage | Human-readable name (e.g. "1 — Input Analysis") |
+| Status | Badge: ✅ completed / ❌ failed / ⏭ skipped / ⏳ pending |
+| Duration | `durationMs` formatted as `Xm Ys` (show `—` if 0) |
+| Artifact | Filename only (e.g. `01-input-analysis.md`) as a link to the file |
+| Size | `artifactSizeKb` formatted as `X.X KB` (show `—` if 0) |
+
+Row background: completed = white, failed = `#fee2e2`, pending = `#f8fafc`.
 
 **HTML structure:**
 ```html
@@ -184,12 +209,53 @@ Color: completed stages in blue, failed in red.
 <body>
   <!-- Sections 1-8 rendered here using data from embedded JS variables -->
   <script>
-    // All pipeline data embedded here
-    const PIPELINE_DATA = { /* from stlc-state.json */ };
-    const HISTORY_DATA = [ /* from metrics-history.json */ ];
-    const TRACEABILITY = [ /* from 03-test-cases.md Traceability Matrix */ ];
-    const DEFECTS = [ /* from 06-defect-report.md Defect Inventory */ ];
-    // Chart.js chart instantiation for each section
+    // ── All pipeline data embedded from actual artifact values ──────────────────
+
+    // From stlc-state.json
+    const RUN = {
+      storyKey:        "<KEY>",
+      runDate:         "<completedAt of stage 7, formatted YYYY-MM-DD>",
+      pipelineVersion: "1.0.0",
+      totalDurationMs: <sum of all stages[*].durationMs>,
+      stages: [
+        // One object per stage — fill from stlc-state.json stages[*]:
+        { name: "1 — Input Analysis",   status: "completed|failed|pending", durationMs: 0, artifact: "01-input-analysis.md",   artifactSizeKb: 0 },
+        { name: "2 — Test Plan",         status: "...", durationMs: 0, artifact: "02-test-plan.md",         artifactSizeKb: 0 },
+        { name: "3 — Test Case Design",  status: "...", durationMs: 0, artifact: "03-test-cases.md",        artifactSizeKb: 0 },
+        { name: "4 — Implementation",    status: "...", durationMs: 0, artifact: "04-implementation-log.md", artifactSizeKb: 0 },
+        { name: "5 — Execution",         status: "...", durationMs: 0, artifact: "05-execution-report.md",  artifactSizeKb: 0 },
+        { name: "6 — Defect Triage",     status: "...", durationMs: 0, artifact: "06-defect-report.md",     artifactSizeKb: 0 },
+        { name: "7 — Metrics Dashboard", status: "...", durationMs: 0, artifact: "07-metrics-summary.md",   artifactSizeKb: 0 },
+        { name: "8 — PR",                status: "...", durationMs: 0, artifact: "08-pr-description.md",    artifactSizeKb: 0 }
+      ]
+    };
+
+    // From stlc-state.json metrics + execution report
+    const METRICS = {
+      designed:    <testCasesDesigned>,
+      implemented: <testCasesImplemented>,
+      passed:      <testCasesPassed>,
+      failed:      <testCasesFailed>,
+      skipped:     <testCasesDesigned - testCasesImplemented>,
+      defects:     <defectsFound>,
+      coverageStmt: <statements%>, coverageBranch: <branches%>,
+      coverageFn:   <functions%>,  coverageLine:   <lines%>,
+      byType: { unit: N, integration: N, api: N, e2e: N },
+      byPriority: { p0: N, p1: N, p2: N, p3: N }
+    };
+
+    // From metrics-history.json (all prior runs including this one)
+    const HISTORY = [ /* array of run objects */ ];
+
+    // From 03-test-cases.md Traceability Matrix section
+    const TRACEABILITY = [
+      // { req: "TR-01", testCases: ["TC-API-KT12-001", ...], status: "pass|fail|no-tests" }
+    ];
+
+    // From 06-defect-report.md Defect Inventory
+    const DEFECTS = [
+      // { id: "DEF-001", title: "...", severity: "Critical|Major|Minor|Cosmetic", rootCause: "...", status: "Open|Closed" }
+    ];
   </script>
 </body>
 </html>

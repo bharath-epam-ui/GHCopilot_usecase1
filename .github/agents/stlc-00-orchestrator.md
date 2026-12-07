@@ -47,14 +47,14 @@ For other actions, use these slash commands in Copilot Chat:
      "startedAt": "<ISO timestamp>",
      "lastUpdatedAt": "<ISO timestamp>",
      "stages": {
-       "input-analysis":    { "status": "pending" },
-       "test-plan":         { "status": "pending" },
-       "test-case-design":  { "status": "pending" },
-       "implementation":    { "status": "pending" },
-       "execution":         { "status": "pending" },
-       "defect-triage":     { "status": "pending" },
-       "metrics-dashboard": { "status": "pending" },
-       "pr":                { "status": "pending" }
+       "input-analysis":    { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "test-plan":         { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "test-case-design":  { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "implementation":    { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "execution":         { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "defect-triage":     { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "metrics-dashboard": { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+       "pr":                { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 }
      },
      "metrics": {
        "testCasesDesigned": 0,
@@ -95,11 +95,21 @@ For other actions, use these slash commands in Copilot Chat:
 ## Running Each Stage
 
 For each stage:
-1. Update `stlc-state.json` — set stage status to `"in-progress"`, update `lastUpdatedAt`
+1. Record `startedAt` = current ISO timestamp. Update `stlc-state.json` — set stage status to `"in-progress"`, write `startedAt`, update `lastUpdatedAt`
 2. Invoke the stage agent (describe its task, pass the story key and relevant prior artifact paths)
 3. When the agent returns, confirm the artifact file was written
-4. Update `stlc-state.json` — set stage status to `"completed"`, add `completedAt` and `artifact` fields
-5. Show the user: artifact path + 2-sentence summary of its contents
+4. Record `completedAt` = current ISO timestamp. Calculate `durationMs` = (completedAt − startedAt) in milliseconds. Read the artifact file size in bytes and convert to KB (round to 1 decimal place). Update `stlc-state.json`:
+   ```json
+   {
+     "status": "completed",
+     "startedAt": "<ISO when stage began>",
+     "completedAt": "<ISO when stage finished>",
+     "durationMs": <integer ms>,
+     "artifact": "<artifact filename>",
+     "artifactSizeKb": <float KB>
+   }
+   ```
+5. Show the user: `✅ Stage N complete — <artifact path> (<X.X KB>) in <M>m <S>s` + 2-sentence summary
 6. At **approval gates** (see below): stop and wait for user to type `proceed`
 7. If the stage **failed**: set status to `"failed"`, add `failureReason`, stop and report the blocker
 
