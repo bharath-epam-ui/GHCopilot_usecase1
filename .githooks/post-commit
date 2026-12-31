@@ -1,10 +1,13 @@
 #!/bin/bash
 # STLC post-commit hook
 # After every commit, tallies the current repo test count and appends
-# a snapshot entry to docs/agentic-stlc/metrics/metrics-history.json.
+# a snapshot entry to docs/agentic-stlc/metrics/metrics-commits.json.
+#
+# NOTE: metrics-history.json is written exclusively by Stage 7 (stlc-07-metrics-dashboard.md)
+# with pipeline-run data. This hook writes to a separate file to avoid schema conflicts.
 
 METRICS_DIR="docs/agentic-stlc/metrics"
-HISTORY_FILE="$METRICS_DIR/metrics-history.json"
+COMMITS_FILE="$METRICS_DIR/metrics-commits.json"
 
 # Only run if the metrics directory exists (pipeline has been initialized)
 if [ ! -d "$METRICS_DIR" ]; then exit 0; fi
@@ -25,20 +28,19 @@ TOTAL_TESTS=$(
 
 ENTRY="{\"commit\":\"$COMMIT\",\"timestamp\":\"$TIMESTAMP\",\"testFilesTotal\":$TOTAL_TEST_FILES,\"testCasesTotal\":$TOTAL_TESTS}"
 
-# Append to metrics-history.json (requires Node.js; silently skipped if unavailable)
+# Append to metrics-commits.json (requires Node.js; silently skipped if unavailable)
 if command -v node &>/dev/null; then
   node -e "
   const fs = require('fs');
-  const file = '$HISTORY_FILE';
+  const file = '$COMMITS_FILE';
   try {
     const existing = JSON.parse(fs.readFileSync(file, 'utf8') || '[]');
     existing.push($ENTRY);
     fs.writeFileSync(file, JSON.stringify(existing, null, 2));
   } catch (e) {
-    // If file doesn't exist or is malformed, start fresh
     fs.writeFileSync(file, JSON.stringify([$ENTRY], null, 2));
   }
-  " 2>/dev/null && echo "📊 Test snapshot: $TOTAL_TEST_FILES test files | $TOTAL_TESTS test cases → metrics-history.json updated"
+  " 2>/dev/null && echo "📊 Test snapshot: $TOTAL_TEST_FILES test files | $TOTAL_TESTS test cases → metrics-commits.json updated"
 fi
 
 exit 0
