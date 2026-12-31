@@ -34,10 +34,9 @@ const DANGEROUS_TERMINAL_PATTERNS = [
 
 // Files agents must not overwrite without user confirmation
 const PROTECTED_FILES = [
-  { re: /lib[/\\]store\.ts$/,       reason: 'lib/store.ts contains seed tasks t1–t5 — changes require design review' },
-  { re: /lib[/\\]types\.ts$/,       reason: 'lib/types.ts defines the core data model — changes require design review' },
-  { re: /stlc-state\.json$/,        reason: 'stlc-state.json is the pipeline state file — only the orchestrator should write it' },
-  { re: /metrics-history\.json$/,   reason: 'metrics-history.json is the append-only metrics ledger — written by git hooks, not agents' },
+  { re: /lib[/\\]store\.ts$/,    reason: 'lib/store.ts contains seed tasks t1–t5 — changes require design review' },
+  { re: /lib[/\\]types\.ts$/,    reason: 'lib/types.ts defines the core data model — changes require design review' },
+  { re: /stlc-state\.json$/,     reason: 'stlc-state.json is the pipeline state file — only the orchestrator should write it' },
 ];
 
 function allow()   { process.stdout.write('{}'); }

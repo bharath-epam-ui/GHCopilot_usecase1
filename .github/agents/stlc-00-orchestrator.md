@@ -20,7 +20,7 @@ This agent is selected with `@stlc-orchestrator` in Copilot Chat. The user then 
 - `@stlc-orchestrator docs/stories/kt-12.csv`
 - `@stlc-orchestrator` ← (you will ask for the story key/input)
 
-For other actions, use these slash commands in Copilot Chat:
+For status and recovery, use these slash commands in Copilot Chat:
 - **`/stlc-status [KEY]`** — show stage-by-stage status of the current run
 - **`/stlc-resume [KEY]`** — resume a paused pipeline from the last completed stage
 - **`/stlc-report KEY`** — regenerate the metrics dashboard without re-running tests

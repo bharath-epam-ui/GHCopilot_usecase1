@@ -103,8 +103,7 @@ After writing the artifact, update the `stages.input-analysis` entry:
 {
   "status": "completed",
   "completedAt": "<ISO timestamp>",
-  "artifact": "01-input-analysis.md",
-  "tokenUsage": 0
+  "artifact": "01-input-analysis.md"
 }
 ```
 Also set `inputFormat` and `storyKey` at the root level if they were detected from the input.

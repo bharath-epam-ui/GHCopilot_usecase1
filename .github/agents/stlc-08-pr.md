@@ -60,7 +60,7 @@ Closes: {Jira story URL if Jira key detected, e.g. https://{JIRA_BASE_URL}/brows
 **Playwright E2E**: {N passed} / {N total}
 **Defects found**: {N} ({severities}) — {all resolved / N deferred}
 
-Full metrics: `docs/agentic-stlc/metrics/dashboard.html`
+Full metrics: `docs/agentic-stlc/metrics/index.html`
 
 ## Coverage Gaps
 

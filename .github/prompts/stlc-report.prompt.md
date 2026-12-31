@@ -42,7 +42,7 @@ You regenerate the STLC metrics dashboard on demand.
 
 5. Regenerate `docs/agentic-stlc/artifacts/<KEY>/07-metrics-summary.md` with the same structure as Stage 7 produces (see `stlc-07-metrics-dashboard.md` for the format).
 
-6. Regenerate `docs/agentic-stlc/metrics/dashboard.html` — a self-contained HTML file with Chart.js charts showing:
+6. Regenerate `docs/agentic-stlc/metrics/index.html` — a self-contained HTML file with Chart.js charts showing:
    - Test case breakdown by type and priority
    - Execution results (passed/failed/skipped doughnut)
    - Coverage gauges per file
@@ -52,4 +52,4 @@ You regenerate the STLC metrics dashboard on demand.
 
 7. Update `docs/agentic-stlc/artifacts/<KEY>/stlc-state.json` — set `metrics-dashboard` stage to `"completed"` and update `lastUpdatedAt`.
 
-8. Confirm: "Dashboard regenerated at `docs/agentic-stlc/metrics/dashboard.html`. Open it in a browser to view. The CI workflow will deploy it to GitHub Pages on the next push to main."
+8. Confirm: "Dashboard regenerated at `docs/agentic-stlc/metrics/index.html`. Open it in a browser to view. The CI workflow will deploy it to GitHub Pages on the next push to main."
