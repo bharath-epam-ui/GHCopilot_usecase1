@@ -1,0 +1,96 @@
+{
+    "storyKey":  "KT-3",
+    "inputFormat":  "jira",
+    "pipelineVersion":  "1.0.0",
+    "branchName":  "",
+    "startedAt":  "2027-01-01T00:00:00.000Z",
+    "lastUpdatedAt":  "2027-01-01T14:02:47.7581769Z",
+    "stages":  {
+                   "input-analysis":  {
+                                          "status":  "completed",
+                                          "startedAt":  "2027-01-01T13:47:34.7575197Z",
+                                          "completedAt":  "2027-01-01T13:48:15.7449957Z",
+                                          "durationMs":  40987,
+                                          "artifact":  "01-input-analysis.md",
+                                          "artifactSizeKb":  3.9,
+                                          "retryCount":  0
+                                      },
+                   "test-plan":  {
+                                     "status":  "completed",
+                                     "startedAt":  "2027-01-01T13:48:32.6534892Z",
+                                     "completedAt":  "2027-01-01T13:48:58.7434683Z",
+                                     "durationMs":  26090,
+                                     "artifact":  "02-test-plan.md",
+                                     "artifactSizeKb":  3.5,
+                                     "retryCount":  0
+                                 },
+                   "test-case-design":  {
+                                            "status":  "completed",
+                                            "startedAt":  "2027-01-01T13:49:50.4865658Z",
+                                            "completedAt":  "2027-01-01T13:50:35.4644048Z",
+                                            "durationMs":  44978,
+                                            "artifact":  "03-test-cases.md",
+                                            "artifactSizeKb":  10.6,
+                                            "retryCount":  0
+                                        },
+                   "implementation":  {
+                                          "status":  "completed",
+                                          "startedAt":  "2027-01-01T13:51:13.9899036Z",
+                                          "completedAt":  "2027-01-01T13:52:38.5981451Z",
+                                          "durationMs":  84608,
+                                          "artifact":  "04-implementation-log.md",
+                                          "artifactSizeKb":  1.2,
+                                          "retryCount":  0
+                                      },
+                   "execution":  {
+                                     "status":  "completed",
+                                     "startedAt":  "2027-01-01T13:52:50.1469447Z",
+                                     "completedAt":  "2027-01-01T13:55:20.5256017Z",
+                                     "durationMs":  150379,
+                                     "artifact":  "05-execution-report.md",
+                                     "artifactSizeKb":  2.3,
+                                     "retryCount":  0
+                                 },
+                   "defect-triage":  {
+                                         "status":  "completed",
+                                         "startedAt":  "2027-01-01T13:55:32.0582211Z",
+                                         "completedAt":  "2027-01-01T13:55:55.7408298Z",
+                                         "durationMs":  23683,
+                                         "artifact":  "06-defect-report.md",
+                                         "artifactSizeKb":  2.3,
+                                         "retryCount":  0
+                                     },
+                   "metrics-dashboard":  {
+                                             "status":  "completed",
+                                             "startedAt":  "2027-01-01T13:58:08.2269925Z",
+                                             "completedAt":  "2027-01-01T14:01:22.5231316Z",
+                                             "durationMs":  194296,
+                                             "artifact":  "07-metrics-summary.md",
+                                             "artifactSizeKb":  2.6,
+                                             "retryCount":  0
+                                         },
+                   "pr":  {
+                              "status":  "in-progress",
+                              "startedAt":  "2027-01-01T14:02:47.7581769Z",
+                              "completedAt":  "",
+                              "durationMs":  0,
+                              "artifact":  "",
+                              "artifactSizeKb":  0,
+                              "retryCount":  0
+                          }
+               },
+    "metrics":  {
+                    "testCasesDesigned":  22,
+                    "testCasesImplemented":  22,
+                    "testCasesPassed":  22,
+                    "testCasesFailed":  0,
+                    "defectsFound":  0,
+                    "coveragePercent":  26.4
+                },
+    "approvalGates":  {
+                          "testPlanApproved":  true,
+                          "testCasesApproved":  true,
+                          "defectDispositionApproved":  true,
+                          "metricsApproved":  true
+                      }
+}

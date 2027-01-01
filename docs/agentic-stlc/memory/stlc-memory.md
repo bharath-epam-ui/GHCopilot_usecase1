@@ -35,3 +35,7 @@ RULE-05: Both users (admin, user1) have separate task namespaces in Redis
 
 <!-- Add observations here as the pipeline discovers them across story runs -->
 <!-- Format: OBS-NN [YYYY-MM-DD]: {fact}  →  {why it matters}  →  {source} -->
+
+OBS-01 [2027-01-01]: Unit tests importing lib/store.ts fail under jsdom (@upstash/redis resolves ESM uncrypto build)
+         → Add `/** @jest-environment node */` docblock to unit test files that import the store
+         → __tests__/unit/kt3.test.ts (KT-3 run)
