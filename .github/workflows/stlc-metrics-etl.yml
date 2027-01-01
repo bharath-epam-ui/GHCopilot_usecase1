@@ -131,7 +131,7 @@ jobs:
           });
 
           req.on('error', err => {
-            console.error('Grafana push error:', err.message);
+            console.error('Grafana push error:', err.code || '', err.message || '', (err.errors || []).map(x => x.code + ' ' + x.address).join('; '), 'host=' + url.hostname);
             process.exit(1);
           });
 
