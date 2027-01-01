@@ -1,15 +1,11 @@
 [
-    {
-        "runId":  "KT-3-20270101-001",
-        "storyKey":  "KT-3",
-        "timestamp":  "2027-01-01T14:01:22.5231316Z",
-        "testCasesDesigned":  22,
-        "testCasesImplemented":  22,
-        "passed":  22,
-        "failed":  0,
-        "skipped":  0,
-        "coveragePercent":  26.4,
-        "defectsFound":  0,
-        "pipelineVersion":  "1.0.0"
-    }
+  {
+    "commit": "09669858f164e8f43f8287f3862c1c14a8e7dba9",
+    "timestamp": "2027-01-01T14:04:51Z",
+    "storyKey": "KT-3",
+    "testFilesAdded": 4,
+    "testCasesAdded": 21,
+    "testFilesTotal": 4,
+    "testCasesTotal": 21
+  }
 ]
