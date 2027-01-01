@@ -92,6 +92,9 @@ Where `{NNN}` = count of prior entries for this story key + 1 (padded to 3 digit
 
 Write the updated array back to the file.
 
+Also append the same entry, plus `"durationSeconds"` (sum of all stage durations in seconds), to `docs/agentic-stlc/metrics/pipeline-runs.json` (create it as `[]` if missing). The CI workflow overwrites `metrics-history.json` from git history on every push to main, so `pipeline-runs.json` is the durable store that the Grafana dashboard reads.
+
+
 ---
 
 ## Step 3 — Produce `docs/agentic-stlc/metrics/index.html`
