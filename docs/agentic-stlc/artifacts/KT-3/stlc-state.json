@@ -2,9 +2,9 @@
     "storyKey":  "KT-3",
     "inputFormat":  "jira",
     "pipelineVersion":  "1.0.0",
-    "branchName":  "",
+    "branchName":  "test/KT-3-dashboard-task-list",
     "startedAt":  "2027-01-01T00:00:00.000Z",
-    "lastUpdatedAt":  "2027-01-01T14:02:47.7581769Z",
+    "lastUpdatedAt":  "2027-01-01T14:05:45.6291594Z",
     "stages":  {
                    "input-analysis":  {
                                           "status":  "completed",
@@ -70,12 +70,12 @@
                                              "retryCount":  0
                                          },
                    "pr":  {
-                              "status":  "in-progress",
+                              "status":  "completed",
                               "startedAt":  "2027-01-01T14:02:47.7581769Z",
-                              "completedAt":  "",
-                              "durationMs":  0,
-                              "artifact":  "",
-                              "artifactSizeKb":  0,
+                              "completedAt":  "2027-01-01T14:05:45.6291594Z",
+                              "durationMs":  177871,
+                              "artifact":  "08-pr-description.md",
+                              "artifactSizeKb":  2.6,
                               "retryCount":  0
                           }
                },
