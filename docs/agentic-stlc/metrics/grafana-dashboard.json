@@ -14,68 +14,68 @@
     {
       "id": 1, "type": "stat", "title": "Test cases designed (latest run)", "gridPos": { "h": 5, "w": 4, "x": 0, "y": 0 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "testCasesDesigned", "text": "Designed", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "testCasesDesigned", "text": "Designed", "type": "number" }] }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
       "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } }, "overrides": [] }
     },
     {
       "id": 2, "type": "stat", "title": "Passed", "gridPos": { "h": 5, "w": 4, "x": 4, "y": 0 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "passed", "text": "Passed", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "passed", "text": "Passed", "type": "number" }] }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value" },
       "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" } }, "overrides": [] }
     },
     {
       "id": 3, "type": "stat", "title": "Failed", "gridPos": { "h": 5, "w": 4, "x": 8, "y": 0 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "failed", "text": "Failed", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "failed", "text": "Failed", "type": "number" }] }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background" },
       "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } }, "overrides": [] }
     },
     {
       "id": 4, "type": "stat", "title": "Defects found", "gridPos": { "h": 5, "w": 4, "x": 12, "y": 0 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "defectsFound", "text": "Defects", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "defectsFound", "text": "Defects", "type": "number" }] }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "background" },
       "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }] } }, "overrides": [] }
     },
     {
       "id": 5, "type": "gauge", "title": "Line coverage % (latest run)", "gridPos": { "h": 5, "w": 4, "x": 16, "y": 0 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "coveragePercent", "text": "Coverage", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "coveragePercent", "text": "Coverage", "type": "number" }] }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
       "fieldConfig": { "defaults": { "min": 0, "max": 100, "unit": "percent", "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "orange", "value": 60 }, { "color": "green", "value": 80 }] } }, "overrides": [] }
     },
     {
       "id": 6, "type": "stat", "title": "Pipeline duration (s)", "gridPos": { "h": 5, "w": 4, "x": 20, "y": 0 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "durationSeconds", "text": "Duration", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "durationSeconds", "text": "Duration", "type": "number" }] }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
       "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "fixed", "fixedColor": "purple" } }, "overrides": [] }
     },
     {
       "id": 7, "type": "timeseries", "title": "Test cases over time (commit metrics)", "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/metrics-history.json", "root_selector": "", "columns": [{ "selector": "timestamp", "text": "Time", "type": "timestamp" }, { "selector": "testCasesTotal", "text": "Total test cases", "type": "number" }, { "selector": "testFilesTotal", "text": "Total test files", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/metrics-history.json", "root_selector": "", "columns": [{ "selector": "timestamp", "text": "Time", "type": "timestamp" }, { "selector": "testCasesTotal", "text": "Total test cases", "type": "number" }, { "selector": "testFilesTotal", "text": "Total test files", "type": "number" }] }],
       "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "showPoints": "always", "lineInterpolation": "stepAfter" } }, "overrides": [] }
     },
     {
       "id": 8, "type": "timeseries", "title": "Coverage % by run", "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "timestamp", "text": "Time", "type": "timestamp" }, { "selector": "coveragePercent", "text": "Coverage %", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "timestamp", "text": "Time", "type": "timestamp" }, { "selector": "coveragePercent", "text": "Coverage %", "type": "number" }] }],
       "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100, "custom": { "drawStyle": "line", "showPoints": "always" } }, "overrides": [] }
     },
     {
       "id": 9, "type": "barchart", "title": "Passed vs failed by story", "gridPos": { "h": 9, "w": 12, "x": 0, "y": 14 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "storyKey", "text": "Story", "type": "string" }, { "selector": "passed", "text": "Passed", "type": "number" }, { "selector": "failed", "text": "Failed", "type": "number" }] }],
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "storyKey", "text": "Story", "type": "string" }, { "selector": "passed", "text": "Passed", "type": "number" }, { "selector": "failed", "text": "Failed", "type": "number" }] }],
       "options": { "xField": "Story", "stacking": "normal", "orientation": "auto" },
       "fieldConfig": { "defaults": {}, "overrides": [{ "matcher": { "id": "byName", "options": "Passed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] }, { "matcher": { "id": "byName", "options": "Failed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }] }
     },
     {
       "id": 10, "type": "table", "title": "Pipeline runs", "gridPos": { "h": 9, "w": 12, "x": 12, "y": 14 },
       "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "${DS_INFINITY}" },
-      "targets": [{ "refId": "A", "type": "json", "source": "url", "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "timestamp", "text": "Time", "type": "timestamp" }, { "selector": "storyKey", "text": "Story", "type": "string" }, { "selector": "testCasesDesigned", "text": "Designed", "type": "number" }, { "selector": "passed", "text": "Passed", "type": "number" }, { "selector": "failed", "text": "Failed", "type": "number" }, { "selector": "coveragePercent", "text": "Coverage %", "type": "number" }, { "selector": "defectsFound", "text": "Defects", "type": "number" }, { "selector": "durationSeconds", "text": "Duration (s)", "type": "number" }] }]
+      "targets": [{ "refId": "A", "type": "json", "source": "url", "parser": "backend", "url_options": { "method": "GET", "data": "", "params": [], "headers": [] }, "format": "table", "url": "https://bharath-epam-ui.github.io/GHCopilot_usecase1/pipeline-runs.json", "root_selector": "", "columns": [{ "selector": "timestamp", "text": "Time", "type": "timestamp" }, { "selector": "storyKey", "text": "Story", "type": "string" }, { "selector": "testCasesDesigned", "text": "Designed", "type": "number" }, { "selector": "passed", "text": "Passed", "type": "number" }, { "selector": "failed", "text": "Failed", "type": "number" }, { "selector": "coveragePercent", "text": "Coverage %", "type": "number" }, { "selector": "defectsFound", "text": "Defects", "type": "number" }, { "selector": "durationSeconds", "text": "Duration (s)", "type": "number" }] }]
     }
   ]
 }
