@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic STLC — Pipeline Workflow</title>
+<style>
+  :root { --bg:#ffffff; --surface:#f8fafc; --surface2:#eef2f7; --border:#e2e8f0; --text:#1e293b; --muted:#64748b; --accent:#3b82f6; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --gate:#8b5cf6; --code:#0f172a; --codetext:#e2e8f0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f172a; --surface:#1e293b; --surface2:#273449; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --code:#020617; } }
+  :root[data-theme="dark"] { --bg:#0f172a; --surface:#1e293b; --surface2:#273449; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --code:#020617; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; padding:16px; line-height:1.45; }
+  a { color:var(--accent); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  h1 { font-size:1.4rem; }
+  h2 { font-size:1rem; margin:20px 0 10px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .nav a, .btn { display:inline-block; font-size:.85rem; padding:6px 12px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:12px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+  .tab { padding:7px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; font-size:.85rem; font-family:inherit; }
+  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .panel { display:none; } .panel.active { display:block; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .flow { display:flex; gap:8px; overflow-x:auto; padding:6px 2px 12px; align-items:stretch; }
+  .node-wrap { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+  .node { width:132px; border:2px solid var(--border); background:var(--surface); border-radius:10px; padding:10px; cursor:pointer; text-align:left; font-family:inherit; color:var(--text); transition:transform .12s, border-color .12s; }
+  .node:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .node.sel { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.25); }
+  .node .n { font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .node .t { font-weight:600; font-size:.9rem; margin:2px 0 6px; }
+  .st { display:inline-block; font-size:.7rem; padding:2px 8px; border-radius:999px; background:var(--surface2); color:var(--muted); }
+  .st.in-progress { background:rgba(245,158,11,.2); color:var(--warn); }
+  .st.completed { background:rgba(34,197,94,.2); color:var(--ok); }
+  .st.waiting { background:rgba(139,92,246,.2); color:var(--gate); }
+  .arrow { color:var(--muted); font-size:1.1rem; }
+  .gate { flex:0 0 auto; width:70px; text-align:center; font-size:.68rem; color:var(--gate); border:1px dashed var(--gate); border-radius:8px; padding:6px 2px; }
+  .gate.hard { background:rgba(139,92,246,.12); font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:900px) { .grid2 { grid-template-columns:1fr; } }
+  .kv { display:grid; grid-template-columns:110px 1fr; gap:6px 10px; font-size:.88rem; margin-top:8px; }
+  .kv b { color:var(--muted); font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-size:.75rem; padding:2px 8px; border-radius:6px; background:var(--surface2); border:1px solid var(--border); }
+  .chip.skill { border-color:var(--accent); color:var(--accent); }
+  .chip.art { border-color:var(--ok); color:var(--ok); }
+  pre { background:var(--code); color:var(--codetext); border-radius:8px; padding:10px; font-size:.75rem; overflow:auto; max-height:320px; white-space:pre; }
+  .log { background:var(--code); color:var(--codetext); border-radius:8px; padding:10px; font-size:.75rem; height:200px; overflow:auto; font-family:ui-monospace,Consolas,monospace; }
+  .log div { padding:1px 0; } .log .hook { color:#fbbf24; } .log .gatez { color:#c4b5fd; } .log .ok { color:#86efac; } .log .st8 { color:#93c5fd; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .real { font-size:.8rem; color:var(--muted); border-left:3px solid var(--ok); padding-left:8px; margin-top:10px; }
+  .steps { counter-reset:s; display:grid; gap:10px; }
+  .step { position:relative; padding:10px 12px 10px 46px; background:var(--surface); border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+  .step::before { counter-increment:s; content:counter(s); position:absolute; left:10px; top:10px; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700; }
+  .step.on { border-color:var(--accent); background:var(--surface2); }
+  .step .more { display:none; color:var(--muted); font-size:.85rem; margin-top:6px; }
+  .step.on .more { display:block; }
+  .bar { height:10px; background:var(--surface2); border-radius:6px; overflow:hidden; margin-top:4px; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { padding:7px 10px; border:1px solid var(--border); text-align:left; vertical-align:top; }
+  th { background:var(--surface2); }
+  .tablewrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agentic STLC — Pipeline Workflow</h1>
+  <div class="nav">
+    <a href="pipeline-features.html">Features &amp; implementation →</a>
+    <a href="index.html">Metrics dashboard</a>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+</header>
+<p class="sub">One orchestrator drives eight stage agents. State lives in <code>stlc-state.json</code>, humans approve at gates, hooks guard and log every tool call. Click any stage, or press <b>Run simulation</b>.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="p-pipeline">Pipeline</button>
+  <button class="tab" data-tab="p-anatomy">Anatomy of one stage</button>
+  <button class="tab" data-tab="p-after">After the PR</button>
+  <button class="tab" data-tab="p-resume">Failure &amp; resume</button>
+  <button class="tab" data-tab="p-table">Stage reference</button>
+</div>
+
+<!-- ───────── Pipeline ───────── -->
+<section class="panel active" id="p-pipeline">
+  <div class="card">
+    <div class="controls">
+      <button class="btn primary" id="runBtn" type="button">▶ Run simulation</button>
+      <button class="btn" id="proceedBtn" type="button" disabled>Type “proceed”</button>
+      <button class="btn" id="resetBtn" type="button">Reset</button>
+      <span class="sub" id="simNote" style="margin:0"></span>
+    </div>
+    <div class="flow" id="flow"></div>
+    <div class="sub" style="margin:0">Purple dashed boxes are approval gates (<b>hard</b> = mandatory “proceed”). Stage 4, 5 and 8 run without a pause.</div>
+  </div>
+
+  <h2>Selected stage</h2>
+  <div class="grid2">
+    <div class="card" id="detail"></div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <b>Live event log</b>
+        <div class="log" id="log"></div>
+      </div>
+      <div class="card">
+        <b>stlc-state.json (live)</b>
+        <pre id="stateView"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Anatomy ───────── -->
+<section class="panel" id="p-anatomy">
+  <h2>What the orchestrator does for every stage (click a step)</h2>
+  <div class="steps" id="steps"></div>
+</section>
+
+<!-- ───────── After ───────── -->
+<section class="panel" id="p-after">
+  <h2>From merged PR to dashboards</h2>
+  <div class="card">
+    <div class="steps" id="afterSteps"></div>
+  </div>
+</section>
+
+<!-- ───────── Resume ───────── -->
+<section class="panel" id="p-resume">
+  <h2>When something goes wrong</h2>
+  <div class="grid2">
+    <div class="card">
+      <b>Failure handling</b>
+      <ul style="margin:8px 0 0 18px;font-size:.9rem">
+        <li>Stage fails → orchestrator sets <code>status: "failed"</code> plus <code>failureReason</code> in <code>stlc-state.json</code>, stops, and reports the blocker.</li>
+        <li><b>No-Go at Stage 6</b> → pipeline does not advance. Fix the code (or test), re-run Stage 5 and 6. Critical defects can’t be deferred; Major needs a written justification.</li>
+        <li>Stage 8 refuses to start unless the Stage 6 verdict is Go.</li>
+        <li><code>retryCount</code> per stage is tracked in the state file.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <b>Resuming (<code>/stlc-resume [KEY]</code>)</b>
+      <ol style="margin:8px 0 0 18px;font-size:.9rem">
+        <li>Finds the run: given key, or newest <code>stlc-state.json</code> with a pending / in-progress stage.</li>
+        <li>No state file → tells you to start with <code>@stlc-orchestrator KEY</code>. All stages completed → points you to <code>/stlc-report</code>.</li>
+        <li>A failed stage → asks <b>retry</b> or <b>skip</b>. Otherwise continues at the first <code>pending</code> stage.</li>
+        <li>Approval gates are never skipped on resume.</li>
+      </ol>
+    </div>
+  </div>
+  <h2>Try it</h2>
+  <div class="card">
+    <div class="controls">
+      <label for="resumeSel" style="font-size:.9rem">Pretend the pipeline stopped after:</label>
+      <select id="resumeSel" class="btn"></select>
+    </div>
+    <pre id="resumeOut"></pre>
+  </div>
+</section>
+
+<!-- ───────── Table ───────── -->
+<section class="panel" id="p-table">
+  <h2>All stages at a glance</h2>
+  <div class="card tablewrap"><table id="refTable"></table></div>
+</section>
+
+<script>
+// ─────────────── Data (from .github/agents/*, orchestrator, KT-3 state) ───────────────
+const STAGES = [
+  { id:"input-analysis", n:1, name:"Input Analysis", agent:"stlc-01-input-analysis.agent.md",
+    does:"Normalises any input (Jira key, .csv/.txt/.md, pasted text) into a testable basis: acceptance criteria, testable requirements (TR-NN), test surfaces, ambiguity flags.",
+    loads:["stlc-memory.md","lib/types.ts","Jira story (MCP)"], skills:[], tools:["read_file","grep_search","create_file","Jira MCP"],
+    artifact:"01-input-analysis.md", gate:null,
+    kt3:{ ms:40987, kb:3.9, note:"8 AC → 8 TR, 5 ambiguity flags raised" } },
+  { id:"test-plan", n:2, name:"Test Plan", agent:"stlc-02-test-plan.agent.md",
+    does:"Risk-based plan: scope, TR→test-type mapping, priorities (High→P0, Medium→P1), entry/exit criteria, effort estimate.",
+    loads:["01-input-analysis.md","manual-tests/test-cases.md","stlc-memory.md"], skills:[], tools:["read_file","create_file"],
+    artifact:"02-test-plan.md", gate:"soft",
+    kt3:{ ms:26090, kb:3.5, note:"5 × P0, 3 × P1; unit + API/integration + E2E" } },
+  { id:"test-case-design", n:3, name:"Test Case Design", agent:"stlc-03-test-case-design.agent.md",
+    does:"Designs TC-{TYPE}-{KEY}-{NNN} cases with preconditions, steps, expected results, data-testids and a traceability matrix. Flags any requirement with no test.",
+    loads:["stlc-skill-test-oracle","02-test-plan.md","stlc-memory.md","API route files"], skills:["stlc-skill-test-oracle"], tools:["read_file","create_file"],
+    artifact:"03-test-cases.md", gate:"hard",
+    kt3:{ ms:44978, kb:10.6, note:"22 cases (6 unit, 2 integration, 6 API, 8 E2E); 14 P0 / 8 P1" } },
+  { id:"implementation", n:4, name:"Test Implementation", agent:"stlc-04-test-implementation.agent.md",
+    does:"Writes runnable Jest (unit, integration, API) and Playwright tests, each citing its TC id; runs tsc --noEmit; logs every test case as ✅ or ❌ BLOCKED.",
+    loads:["stlc-skill-test-code-quality","03-test-cases.md (full)","lib/store.ts","lib/types.ts"], skills:["stlc-skill-test-code-quality"], tools:["create_file","run_in_terminal","get_errors"],
+    artifact:"04-implementation-log.md", gate:null,
+    kt3:{ ms:84608, kb:1.2, note:"22/22 implemented; tsc clean" } },
+  { id:"execution", n:5, name:"Test Execution", agent:"stlc-05-test-execution.agent.md",
+    does:"Runs Jest with coverage and Playwright E2E, parses results and coverage, writes a structured report with verdict.",
+    loads:["04-implementation-log.md","(no source files — runs commands)"], skills:[], tools:["run_in_terminal","get_terminal_output"],
+    artifact:"05-execution-report.md", gate:null,
+    kt3:{ ms:150379, kb:2.3, note:"Jest 16/16, Playwright 8/8, line coverage 26.4%" } },
+  { id:"defect-triage", n:6, name:"Defect Triage", agent:"stlc-06-defect-triage.agent.md",
+    does:"Classifies each failure (code / test / environment defect), assigns severity, de-duplicates against memory, issues Go / No-Go. May add a new OBS to memory.",
+    loads:["stlc-skill-defect-analysis","05 failures section","03 traceability matrix","stlc-memory.md"], skills:["stlc-skill-defect-analysis"], tools:["read_file","create_file"],
+    artifact:"06-defect-report.md", gate:"hard",
+    kt3:{ ms:23683, kb:2.3, note:"0 defects → Go (coverage caveat); OBS-01 recorded" } },
+  { id:"metrics-dashboard", n:7, name:"Metrics Dashboard", agent:"stlc-07-metrics-dashboard.agent.md",
+    does:"Writes the metrics summary, appends the run to metrics-history.json and pipeline-runs.json, and generates the self-contained HTML dashboard.",
+    loads:["stlc-skill-metrics-interpretation","Summaries of 01/03/05/06","stlc-state.json","metrics-history.json"], skills:["stlc-skill-metrics-interpretation"], tools:["create_file"],
+    artifact:"07-metrics-summary.md + metrics/index.html", gate:"hard",
+    kt3:{ ms:194296, kb:2.6, note:"8-section dashboard; run entry appended" } },
+  { id:"pr", n:8, name:"Pull Request", agent:"stlc-08-pr.agent.md",
+    does:"Only runs if Stage 6 = Go. Builds the PR description from the artifacts and creates the PR with gh CLI (curl/REST fallback), then commits artifacts.",
+    loads:["06-defect-report.md (verdict)","07-metrics-summary.md (full)","git log / diff"], skills:[], tools:["run_in_terminal (gh)","create_file"],
+    artifact:"08-pr-description.md", gate:null,
+    kt3:{ ms:null, kb:null, note:"PR #5 created and merged" } }
+];
+const GATES = { "test-plan":"soft", "test-case-design":"hard", "defect-triage":"hard", "metrics-dashboard":"hard" };
+
+const ANATOMY = [
+  ["Mark in-progress", "Record startedAt, set stage status to in-progress, update lastUpdatedAt in stlc-state.json."],
+  ["Delegate to the stage agent", "run_subagent(stlc-0N-…) with story key, prior artifact paths, memory annotations (and cloudId for Stage 1). If sub-agents are unavailable the orchestrator reads the stage file and runs it inline — this is what happened for KT-3."],
+  ["Hooks watch every tool call", "preToolUse (stlc-safety-guard.cjs) can ask/deny dangerous commands and protected-file writes; postToolUse (stlc-activity-log.cjs) appends test_file_created / stlc_artifact / test_run events to pipeline-activity.jsonl."],
+  ["Confirm the artifact", "The numbered artifact file (01…08) must exist before the stage counts as done."],
+  ["Record completion", "completedAt, durationMs, artifact name, artifactSizeKb (1 decimal) written to stlc-state.json; status → completed."],
+  ["Report to the user", "“✅ Stage N complete — path (X KB) in Mm Ss” plus a two-sentence summary."],
+  ["Gate or continue", "Stages 2, 3, 6, 7 stop for the human: type proceed (or revise / fix / stop). Approval flags in the state file (testCasesApproved, defectDispositionApproved, metricsApproved) are set on proceed."]
+];
+const AFTER = [
+  ["PR merged to main", "The PR carries tests, artifacts, metrics files, hooks and workflows."],
+  ["STLC Metrics CI (stlc-metrics-ci.yml)", "On every push to main: scans git log for [STLC-METRICS] blocks, rewrites metrics-history.json, commits it back ([skip ci]), then uploads docs/agentic-stlc/metrics as a GitHub Pages artifact."],
+  ["GitHub Pages deploy", "Publishes index.html (pipeline dashboard), this workflow page, the features page, and the JSON files at https://bharath-epam-ui.github.io/GHCopilot_usecase1/."],
+  ["STLC Metrics ETL (stlc-metrics-etl.yml)", "Daily 00:00 UTC (and on demand): reads [STLC-METRICS] blocks and pushes them to Grafana Cloud as Influx line protocol → Prometheus series stlc_testCasesTotal, stlc_testFilesTotal …"],
+  ["Grafana", "Explore shows the stlc_* series; the imported Infinity dashboard reads pipeline-runs.json and metrics-history.json from Pages for pass/fail, coverage and defects."]
+];
+
+// ─────────────── Rendering ───────────────
+const $ = (s) => document.querySelector(s);
+const fmt = (ms) => { if (ms == null) return "—"; const s = Math.round(ms/1000); return Math.floor(s/60) + "m " + (s%60) + "s"; };
+let selected = 0;
+
+function buildFlow() {
+  const el = $("#flow"); el.innerHTML = "";
+  STAGES.forEach((s, i) => {
+    const w = document.createElement("div"); w.className = "node-wrap";
+    const b = document.createElement("button"); b.className = "node" + (i === selected ? " sel" : ""); b.dataset.i = i; b.type = "button";
+    b.innerHTML = '<div class="n">Stage ' + s.n + '</div><div class="t">' + s.name + '</div><span class="st ' + sim.status[s.id] + '" id="st-' + s.id + '">' + sim.status[s.id] + '</span>';
+    b.onclick = () => { selected = i; buildFlow(); renderDetail(); };
+    w.appendChild(b);
+    el.appendChild(w);
+    if (i < STAGES.length - 1) {
+      const g = GATES[s.id];
+      const mid = document.createElement("div"); mid.className = "node-wrap";
+      mid.innerHTML = g ? '<span class="arrow">→</span><div class="gate ' + g + '">' + (g === "hard" ? "HARD GATE" : "SOFT GATE") + '<br>proceed?</div><span class="arrow">→</span>' : '<span class="arrow">→</span>';
+      el.appendChild(mid);
+    }
+  });
+}
+function renderDetail() {
+  const s = STAGES[selected];
+  const chips = (arr, cls) => arr.length ? arr.map(x => '<span class="chip ' + (cls||'') + '">' + x + '</span>').join("") : '<span class="chip">none</span>';
+  const max = 200000; const pct = s.kt3.ms ? Math.min(100, s.kt3.ms / max * 100) : 0;
+  $("#detail").innerHTML =
+    '<div style="font-size:1.1rem;font-weight:700">Stage ' + s.n + ' — ' + s.name + '</div>' +
+    '<p style="margin-top:6px;font-size:.92rem">' + s.does + '</p>' +
+    '<div class="kv">' +
+      '<b>Agent file</b><span><code>.github/agents/' + s.agent + '</code></span>' +
+      '<b>Context loaded</b><span class="chips">' + chips(s.loads) + '</span>' +
+      '<b>Skills</b><span class="chips">' + chips(s.skills, 'skill') + '</span>' +
+      '<b>Tools</b><span class="chips">' + chips(s.tools) + '</span>' +
+      '<b>Produces</b><span class="chips">' + chips([s.artifact], 'art') + '</span>' +
+      '<b>Approval</b><span>' + (s.gate ? (s.gate === 'hard' ? 'Hard gate — mandatory “proceed”' : 'Soft gate — review, then “proceed”') : 'No pause after this stage') + '</span>' +
+    '</div>' +
+    '<div class="real"><b>KT-3 actual:</b> ' + fmt(s.kt3.ms) + (s.kt3.kb ? ' · ' + s.kt3.kb + ' KB' : '') + ' · ' + s.kt3.note +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+}
+function stateJson() {
+  const o = { storyKey:"KT-3", stages:{} };
+  STAGES.forEach(s => { o.stages[s.id] = { status: sim.status[s.id] === "waiting" ? "completed" : sim.status[s.id] }; });
+  o.approvalGates = { testPlanApproved: sim.ap.plan, testCasesApproved: sim.ap.cases, defectDispositionApproved: sim.ap.defects, metricsApproved: sim.ap.metrics };
+  return JSON.stringify(o, null, 2);
+}
+function refreshSim() {
+  STAGES.forEach(s => { const e = document.getElementById("st-" + s.id); if (e) { e.className = "st " + sim.status[s.id]; e.textContent = sim.status[s.id]; } });
+  $("#stateView").textContent = stateJson();
+}
+function log(msg, cls) { const d = document.createElement("div"); d.className = cls || ""; d.textContent = msg; const l = $("#log"); l.appendChild(d); l.scrollTop = l.scrollHeight; }
+
+// ─────────────── Simulation ───────────────
+const sim = { status:{}, ap:{plan:false,cases:false,defects:false,metrics:false}, running:false, idx:0, resolveGate:null, timer:null };
+const APFLAG = { "test-plan":"plan", "test-case-design":"cases", "defect-triage":"defects", "metrics-dashboard":"metrics" };
+function resetSim() {
+  clearTimeout(sim.timer); sim.running = false; sim.idx = 0; sim.resolveGate = null;
+  STAGES.forEach(s => sim.status[s.id] = "pending");
+  sim.ap = { plan:false, cases:false, defects:false, metrics:false };
+  $("#runBtn").disabled = false; $("#proceedBtn").disabled = true; $("#simNote").textContent = "";
+  $("#log").innerHTML = ""; buildFlow(); refreshSim();
+}
+function sleep(ms) { return new Promise(r => sim.timer = setTimeout(r, ms)); }
+async function runSim() {
+  if (sim.running) return; sim.running = true; $("#runBtn").disabled = true;
+  log("orchestrator: read stlc-memory.md (5 rules, 1 observation); init stlc-state.json", "st8");
+  for (let i = 0; i < STAGES.length; i++) {
+    const s = STAGES[i]; selected = i; sim.status[s.id] = "in-progress"; buildFlow(); renderDetail(); refreshSim();
+    log("stage " + s.n + " → in-progress (" + s.name + ")", "st8");
+    await sleep(500); log("  preToolUse: stlc-safety-guard.cjs → allow", "hook");
+    await sleep(500); log("  agent " + s.agent + " running" + (s.skills.length ? " · skill " + s.skills[0] : ""), "");
+    await sleep(600);
+    if (s.id === "implementation") { log("  postToolUse: test_file_created (e2e/kt3.spec.ts)", "hook"); await sleep(300); }
+    if (s.id === "execution") { log("  postToolUse: test_run (npm test --coverage)", "hook"); await sleep(300); }
+    log("  postToolUse: stlc_artifact " + s.artifact.split(" ")[0], "hook");
+    sim.status[s.id] = "completed"; refreshSim();
+    log("✅ Stage " + s.n + " complete — " + s.artifact.split(" ")[0] + (s.kt3.kb ? " (" + s.kt3.kb + " KB) in " + fmt(s.kt3.ms) : ""), "ok");
+    if (GATES[s.id]) {
+      sim.status[s.id] = "waiting"; refreshSim();
+      $("#simNote").textContent = "Waiting at " + GATES[s.id] + " gate after Stage " + s.n + " — click “Type proceed”.";
+      log("⏸ " + GATES[s.id].toUpperCase() + " GATE after Stage " + s.n + " — waiting for user to type proceed", "gatez");
+      $("#proceedBtn").disabled = false;
+      await new Promise(r => sim.resolveGate = r);
+      sim.status[s.id] = "completed"; sim.ap[APFLAG[s.id]] = true; refreshSim();
+      $("#proceedBtn").disabled = true; $("#simNote").textContent = "";
+      log("user: proceed → approval flag set", "gatez");
+    }
+  }
+  log("🎉 Pipeline complete — PR created; CI + Pages + ETL take over", "ok"); sim.running = false;
+}
+$("#runBtn").onclick = runSim;
+$("#proceedBtn").onclick = () => { if (sim.resolveGate) { const r = sim.resolveGate; sim.resolveGate = null; r(); } };
+$("#resetBtn").onclick = () => { resetSim(); };
+
+// ─────────────── Other tabs ───────────────
+function buildSteps(target, data) {
+  const el = $(target); el.innerHTML = "";
+  data.forEach(([t, d], i) => {
+    const s = document.createElement("div"); s.className = "step" + (i === 0 ? " on" : "");
+    s.innerHTML = '<b>' + t + '</b><div class="more">' + d + '</div>';
+    s.onclick = () => s.classList.toggle("on"); el.appendChild(s);
+  });
+}
+function buildTable() {
+  let h = '<thead><tr><th>#</th><th>Stage</th><th>Agent</th><th>Skill</th><th>Artifact</th><th>Gate</th><th>KT-3 time</th></tr></thead><tbody>';
+  STAGES.forEach(s => { h += '<tr><td>' + s.n + '</td><td>' + s.name + '</td><td><code>' + s.agent + '</code></td><td>' + (s.skills[0] || '—') + '</td><td>' + s.artifact + '</td><td>' + (s.gate || '—') + '</td><td>' + fmt(s.kt3.ms) + '</td></tr>'; });
+  $("#refTable").innerHTML = h + '</tbody>';
+}
+function buildResume() {
+  const sel = $("#resumeSel"); sel.innerHTML = "";
+  STAGES.slice(0, 7).forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = "Stage " + s.n + " — " + s.name; sel.appendChild(o); });
+  const upd = () => {
+    const i = +sel.value, next = STAGES[i + 1];
+    $("#resumeOut").textContent =
+      "> /stlc-resume KT-3\n\n" +
+      "Resuming STLC pipeline for KT-3 from Stage " + next.n + " — " + next.name + ".\n" +
+      "Stages 1–" + (i + 1) + " are already complete.\n\n" +
+      (GATES[STAGES[i].id] ? "Note: Stage " + STAGES[i].n + " has a " + GATES[STAGES[i].id] + " gate — it will ask you to confirm before continuing.\n" : "") +
+      "Reads: docs/agentic-stlc/artifacts/KT-3/stlc-state.json (first stage with status \"pending\")";
+  };
+  sel.onchange = upd; sel.value = 2; upd();
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); t.classList.add("active");
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active")); document.getElementById(t.dataset.tab).classList.add("active");
+});
+$("#themeBtn").onclick = () => { const r = document.documentElement; const dark = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = dark ? "light" : "dark"; };
+
+resetSim(); renderDetail(); buildSteps("#steps", ANATOMY); buildSteps("#afterSteps", AFTER); buildTable(); buildResume();
+</script>
+</body>
+</html>
+
