@@ -4,13 +4,13 @@ This repository contains a production-grade **Agentic STLC (Software Testing Lif
 
 ## Quick Start
 
-Open GitHub Copilot Chat → select `@stlc-orchestrator` → type `/stlc-run KT-12`
+Open GitHub Copilot Chat → type `@stlc-orchestrator KT-12`
 
 ## Pipeline Agents
 
 | Agent | Slash command / trigger | Purpose |
 |---|---|---|
-| `@stlc-orchestrator` | `/stlc-run`, `/stlc-status`, `/stlc-resume`, `/stlc-report`, `/stlc-reset` | Master driver for all 8 stages |
+| `@stlc-orchestrator` | `/stlc-status`, `/stlc-resume`, `/stlc-report` | Master driver for all 8 stages |
 | `@stlc-setup` | Invoke manually once | One-time setup: install Jest, Playwright, git hooks |
 | `@stlc-01-input-analysis` | Called by orchestrator | Normalize any input format |
 | `@stlc-02-test-plan` | Called by orchestrator | Test strategy and risk priorities |
@@ -25,11 +25,9 @@ Open GitHub Copilot Chat → select `@stlc-orchestrator` → type `/stlc-run KT-
 
 | Command | Description |
 |---|---|
-| `/stlc-run [input]` | Start pipeline. Input = Jira key (KT-12), file path (.csv/.txt/.md), or pasted text |
 | `/stlc-status` | Show stage-by-stage status table for the current run |
 | `/stlc-resume` | Resume from the last completed stage |
 | `/stlc-report` | Re-generate metrics dashboard only (Stage 7) |
-| `/stlc-reset [KEY]` | Archive current run and start fresh |
 
 ## Supported Input Formats
 
@@ -61,7 +59,7 @@ docs/agentic-stlc/artifacts/{STORY-KEY}/
 
 ## Metrics and Dashboard
 
-- **HTML dashboard**: `docs/agentic-stlc/metrics/dashboard.html` (auto-deployed to GitHub Pages on merge to main)
+- **HTML dashboard**: `docs/agentic-stlc/metrics/index.html` (auto-deployed to GitHub Pages on merge to main)
 - **Metrics history**: `docs/agentic-stlc/metrics/metrics-history.json` (append-only, updated by post-commit hook and CI)
 - **Grafana Cloud**: Daily ETL job pushes metrics via InfluxDB write API (configure `GRAFANA_PUSH_URL` and `GRAFANA_API_KEY` secrets)
 

@@ -1,46 +1,217 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STLC Dashboard</title>
-  <style>
-    :root { --bg: #0f172a; --surface: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 40px; max-width: 520px; width: 100%; text-align: center; }
-    .icon { font-size: 3rem; margin-bottom: 16px; }
-    h1 { font-size: 1.4rem; margin-bottom: 8px; }
-    p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px; }
-    code { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.85rem; color: var(--accent); }
-    .steps { text-align: left; background: var(--bg); border-radius: 8px; padding: 16px 20px; margin-top: 20px; }
-    .steps li { color: var(--muted); font-size: 0.875rem; line-height: 1.8; list-style: decimal; margin-left: 16px; }
-    .steps li strong { color: var(--text); }
-    .badge { display: inline-block; background: #166534; color: #86efac; border-radius: 999px; font-size: 0.75rem; padding: 2px 10px; margin-bottom: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STLC Dashboard — KT-3 | GHCopilot_usecase1</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root { --bg:#ffffff; --surface:#f8fafc; --border:#e2e8f0; --text:#1e293b; --text-muted:#64748b; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#0f172a; --surface:#1e293b; --border:#334155; --text:#f1f5f9; --text-muted:#94a3b8; }
+  }
+  :root[data-theme="dark"] { --bg:#0f172a; --surface:#1e293b; --border:#334155; --text:#f1f5f9; --text-muted:#94a3b8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; padding:16px; }
+  h1 { font-size:1.5rem; margin-bottom:.5rem; }
+  h2 { font-size:1.1rem; margin:1.5rem 0 .75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:16px; }
+  .chart-wrap { max-width:600px; position:relative; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:12px; }
+  .tile { border-radius:8px; padding:12px 16px; color:#fff; }
+  .tile.info { background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .tile .v { font-size:1.6rem; font-weight:700; word-break:break-word; }
+  .tile .l { font-size:.75rem; opacity:.9; text-transform:uppercase; letter-spacing:.05em; }
+  .blue{background:#3b82f6}.green{background:#22c55e}.red{background:#ef4444}.orange{background:#f97316}.purple{background:#8b5cf6}.gray{background:#9ca3af}
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.875rem; }
+  th, td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
+  th { background:var(--surface); font-weight:600; }
+  td { color:#1e293b; }
+  .bar-row { margin:10px 0; }
+  .bar-label { display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:4px; }
+  .bar-track { background:var(--border); border-radius:6px; height:14px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:6px; }
+  .note { font-size:.85rem; color:var(--text-muted); margin-top:8px; }
+  .toggle { float:right; font-size:.8rem; cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:6px; padding:4px 8px; }
+  @media (max-width:420px) { .tile .v{font-size:1.3rem} th,td{padding:6px 8px} }
+</style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon">📊</div>
-    <span class="badge">Agentic STLC Pipeline</span>
-    <h1>Dashboard Not Yet Generated</h1>
-    <p>
-      The STLC metrics dashboard will appear here automatically after the pipeline runs for the first time.
-      This page is replaced by a full interactive dashboard (Chart.js charts, traceability matrix, defect log)
-      when Stage 7 completes.
-    </p>
-    <div class="steps">
-      <ol>
-        <li>Open VS Code with the <strong>GHCopilot_usecase1</strong> workspace</li>
-        <li>Switch Copilot Chat to <strong>Agent mode</strong></li>
-        <li>Run: <code>@stlc-orchestrator KT-STLC-01</code></li>
-        <li>Approve gates when prompted and let the pipeline complete</li>
-        <li>After Stage 8 pushes to main, this page auto-updates</li>
-      </ol>
-    </div>
-    <p style="margin-top:20px; font-size:0.8rem;">
-      Raw data: <a href="metrics-history.json" style="color:var(--accent)">metrics-history.json</a>
-    </p>
-  </div>
+<button class="toggle" id="themeToggle" type="button">Toggle theme</button>
+<h1>STLC Dashboard — <span id="hdrKey"></span></h1>
+<p class="note" id="hdrNote"></p>
+
+<h2>1 — Run Header</h2>
+<div class="tiles" id="runTiles"></div>
+<div class="tiles" id="statTiles"></div>
+
+<h2>2 — Test Case Breakdown</h2>
+<div class="card"><div class="chart-wrap"><canvas id="breakdownChart"></canvas></div></div>
+
+<h2>3 — Execution Results</h2>
+<div class="card"><div class="chart-wrap"><canvas id="resultsChart"></canvas></div><p class="note" id="passPct"></p></div>
+
+<h2>4 — Coverage Gauges</h2>
+<div class="card" id="coverage"></div>
+
+<h2>5 — Traceability Matrix</h2>
+<div class="card table-wrap"><table id="traceTable"><thead><tr><th>Requirement</th><th>Test Cases</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+
+<h2>6 — Defect Summary</h2>
+<div class="card table-wrap" id="defectWrap"></div>
+
+<h2>7 — Historical Trends</h2>
+<div class="card"><div class="chart-wrap" id="trendWrap"><canvas id="trendChart"></canvas></div><p class="note" id="trendNote"></p></div>
+
+<h2>8 — Pipeline Run Detail</h2>
+<div class="card"><div class="chart-wrap" id="timingWrap"><canvas id="timingChart"></canvas></div></div>
+<div class="card table-wrap"><table id="stageTable"><thead><tr><th>Stage</th><th>Status</th><th>Duration</th><th>Artifact</th><th>Size</th></tr></thead><tbody></tbody></table></div>
+
+<script>
+// ── All pipeline data embedded from actual artifact values ──────────────────
+const DATA = {
+  RUN: {
+    storyKey: "KT-3",
+    runDate: "2027-01-01",
+    pipelineVersion: "1.0.0",
+    totalDurationMs: 565021,
+    stages: [
+      { name: "1 — Input Analysis",   status: "completed", durationMs: 40987,  artifact: "01-input-analysis.md",    artifactSizeKb: 3.9 },
+      { name: "2 — Test Plan",        status: "completed", durationMs: 26090,  artifact: "02-test-plan.md",         artifactSizeKb: 3.5 },
+      { name: "3 — Test Case Design", status: "completed", durationMs: 44978,  artifact: "03-test-cases.md",        artifactSizeKb: 10.6 },
+      { name: "4 — Implementation",   status: "completed", durationMs: 84608,  artifact: "04-implementation-log.md", artifactSizeKb: 1.2 },
+      { name: "5 — Execution",        status: "completed", durationMs: 150379, artifact: "05-execution-report.md",  artifactSizeKb: 2.3 },
+      { name: "6 — Defect Triage",    status: "completed", durationMs: 23683,  artifact: "06-defect-report.md",     artifactSizeKb: 2.3 },
+      { name: "7 — Metrics Dashboard",status: "completed", durationMs: 194296, artifact: "07-metrics-summary.md", artifactSizeKb: 2.6 },
+      { name: "8 — PR",               status: "pending",   durationMs: 0,      artifact: "08-pr-description.md",    artifactSizeKb: 0 }
+    ]
+  },
+  METRICS: {
+    designed: 22, implemented: 22, passed: 22, failed: 0, skipped: 0, defects: 0,
+    coverageStmt: 25.77, coverageBranch: 17.34, coverageFn: 24.07, coverageLine: 26.36,
+    byType: { unit: 6, integration: 2, api: 6, e2e: 8 },
+    byTypePriority: {
+      unit:        { p0: 4, p1: 2, p2: 0, p3: 0 },
+      integration: { p0: 1, p1: 1, p2: 0, p3: 0 },
+      api:         { p0: 5, p1: 1, p2: 0, p3: 0 },
+      e2e:         { p0: 4, p1: 4, p2: 0, p3: 0 }
+    },
+    byPriority: { p0: 14, p1: 8, p2: 0, p3: 0 }
+  },
+  HISTORY: [
+    { runId: "KT-3-20270101-001", storyKey: "KT-3", timestamp: "2027-01-01T14:01:22.5231316Z", testCasesDesigned: 22, testCasesImplemented: 22, passed: 22, failed: 0, skipped: 0, coveragePercent: 26.4, defectsFound: 0, pipelineVersion: "1.0.0" }
+  ],
+  TRACEABILITY: [
+    { req: "TR-01: /dashboard renders task list", testCases: ["TC-E2E-KT3-001"], status: "pass" },
+    { req: "TR-02: >= 5 seed tasks visible", testCases: ["TC-UNIT-KT3-001","TC-UNIT-KT3-003","TC-E2E-KT3-002"], status: "pass" },
+    { req: "TR-03: Status badge", testCases: ["TC-E2E-KT3-003"], status: "pass" },
+    { req: "TR-04: Priority badge", testCases: ["TC-E2E-KT3-004"], status: "pass" },
+    { req: "TR-05: Task count", testCases: ["TC-E2E-KT3-005","TC-E2E-KT3-008"], status: "pass" },
+    { req: "TR-06: GET 200 with >= 5 tasks", testCases: ["TC-API-KT3-001","TC-API-KT3-006","TC-UNIT-KT3-006","TC-INTG-KT3-001"], status: "pass" },
+    { req: "TR-07: Task field contract", testCases: ["TC-API-KT3-002","TC-UNIT-KT3-002"], status: "pass" },
+    { req: "TR-08: 401 Unauthorized", testCases: ["TC-API-KT3-003","TC-API-KT3-004","TC-API-KT3-005","TC-UNIT-KT3-004","TC-UNIT-KT3-005","TC-INTG-KT3-002","TC-E2E-KT3-006","TC-E2E-KT3-007"], status: "pass" }
+  ],
+  DEFECTS: []
+};
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+const $ = (id) => document.getElementById(id);
+const fmtDur = (ms) => { if (!ms) return "—"; const s = Math.round(ms/1000); return Math.floor(s/60) + "m " + (s%60) + "s"; };
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function tile(cls, value, label) { return '<div class="tile ' + cls + '"><div class="v">' + value + '</div><div class="l">' + label + '</div></div>'; }
+
+$("themeToggle").onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  r.dataset.theme = dark ? "light" : "dark";
+};
+
+// ── 1 Header + stat strip ───────────────────────────────────────────────────
+const R = DATA.RUN, M = DATA.METRICS;
+$("hdrKey").textContent = R.storyKey;
+$("hdrNote").textContent = "Verdict: Go (coverage thresholds not met — see section 4) · Run " + R.runDate;
+$("runTiles").innerHTML = tile("info", R.storyKey, "Story") + tile("info", R.runDate, "Run date") + tile("info", R.pipelineVersion, "Pipeline version");
+$("statTiles").innerHTML =
+  tile("blue", M.designed, "Test Cases") +
+  tile("green", M.passed, "Passed") +
+  tile(M.failed ? "red" : "gray", M.failed, "Failed") +
+  tile(M.defects ? "orange" : "gray", M.defects, "Defects") +
+  tile("purple", fmtDur(R.totalDurationMs), "Total Duration");
+
+// ── 2 Breakdown ─────────────────────────────────────────────────────────────
+const types = ["unit", "integration", "api", "e2e"];
+const prio = [["p0","P0","#ef4444"],["p1","P1","#f97316"],["p2","P2","#3b82f6"],["p3","P3","#9ca3af"]];
+new Chart($("breakdownChart"), {
+  type: "bar",
+  data: { labels: ["Unit","Integration","API","E2E"],
+    datasets: prio.map(([k,l,c]) => ({ label: l, backgroundColor: c, data: types.map(t => M.byTypePriority[t][k]) })) },
+  options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } }
+});
+
+// ── 3 Results ───────────────────────────────────────────────────────────────
+const total = M.passed + M.failed + M.skipped;
+const pct = total ? Math.round(M.passed / total * 100) : 0;
+new Chart($("resultsChart"), {
+  type: "doughnut",
+  data: { labels: ["Passed","Failed","Skipped"], datasets: [{ data: [M.passed, M.failed, M.skipped], backgroundColor: ["#22c55e","#ef4444","#9ca3af"] }] },
+  options: { responsive: true, cutout: "65%" },
+  plugins: [{ id: "center", afterDraw(chart) {
+    const { ctx, chartArea: a } = chart; ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = cssVar("--text"); ctx.font = "bold 28px system-ui";
+    ctx.fillText(pct + "%", (a.left + a.right) / 2, (a.top + a.bottom) / 2); ctx.restore(); } }]
+});
+$("passPct").textContent = M.passed + " of " + total + " test cases passed (Jest 16/16 tests, Playwright 8/8 tests executed).";
+
+// ── 4 Coverage ──────────────────────────────────────────────────────────────
+const cov = [["Statements", M.coverageStmt, 80], ["Branches", M.coverageBranch, 70], ["Functions", M.coverageFn, 80], ["Lines", M.coverageLine, 80]];
+$("coverage").innerHTML = cov.map(([n,v,t]) =>
+  '<div class="bar-row"><div class="bar-label"><span>' + n + '</span><span>' + v + '% (threshold ' + t + '%)</span></div>' +
+  '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(v,100) + '%;background:' + (v >= t ? "#22c55e" : "#ef4444") + '"></div></div></div>'
+).join("") + '<p class="note">Per-file: lib/store.ts 41.3% stmts / 48.8% branches / 37.9% funcs / 45.2% lines; app/api/tasks/route.ts 55.6% / 25% / 50% / 57.7%. Uncovered code is mostly outside KT-3 scope (POST, [id] routes, auth routes, Redis branches).</p>';
+
+// ── 5 Traceability ──────────────────────────────────────────────────────────
+const bg = { pass: "#dcfce7", fail: "#fee2e2", "no-tests": "#fef9c3" };
+const label = { pass: "✅ Pass", fail: "❌ Fail", "no-tests": "⚠️ No tests" };
+$("traceTable").querySelector("tbody").innerHTML = DATA.TRACEABILITY.map(r =>
+  '<tr style="background:' + bg[r.status] + '"><td>' + r.req + '</td><td>' + (r.testCases.join(", ") || "—") + '</td><td>' + label[r.status] + '</td></tr>').join("");
+
+// ── 6 Defects ───────────────────────────────────────────────────────────────
+const sevBg = { Critical: "#fee2e2", Major: "#fed7aa", Minor: "#fef9c3", Cosmetic: "#e5e7eb" };
+$("defectWrap").innerHTML = DATA.DEFECTS.length
+  ? '<table><thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Root Cause</th><th>Status</th></tr></thead><tbody>' +
+    DATA.DEFECTS.map(d => '<tr style="background:' + sevBg[d.severity] + '"><td>' + d.id + '</td><td>' + d.title + '</td><td>' + d.severity + '</td><td>' + d.rootCause + '</td><td>' + d.status + '</td></tr>').join("") + '</tbody></table>'
+  : '<p>No defects found. Verdict: Go.</p>';
+
+// ── 7 Trends ────────────────────────────────────────────────────────────────
+if (DATA.HISTORY.length < 2) {
+  $("trendWrap").innerHTML = "<p>Insufficient data for trend — run the pipeline again on a future story.</p>";
+  $("trendNote").textContent = "No prior runs — trend data available after next pipeline run.";
+} else {
+  new Chart($("trendChart"), { type: "line",
+    data: { labels: DATA.HISTORY.map(h => h.timestamp.slice(0,10)),
+      datasets: [
+        { label: "Test cases", borderColor: "#3b82f6", data: DATA.HISTORY.map(h => h.testCasesDesigned) },
+        { label: "Pass rate %", borderColor: "#22c55e", data: DATA.HISTORY.map(h => { const t = h.passed + h.failed + h.skipped; return t ? Math.round(h.passed / t * 100) : 0; }) }
+      ] }, options: { responsive: true } });
+  if (DATA.HISTORY.length === 2) $("trendNote").textContent = "Limited data — trend direction may not be representative.";
+}
+
+// ── 8 Pipeline detail ───────────────────────────────────────────────────────
+const stColor = { completed: "#3b82f6", failed: "#ef4444", pending: "#9ca3af", skipped: "#9ca3af" };
+if (R.stages.every(s => !s.durationMs)) {
+  $("timingWrap").innerHTML = "<p>Timing not recorded — orchestrator did not write startedAt/completedAt</p>";
+} else {
+  new Chart($("timingChart"), { type: "bar",
+    data: { labels: R.stages.map(s => s.name), datasets: [{ label: "Seconds", data: R.stages.map(s => +(s.durationMs/1000).toFixed(1)), backgroundColor: R.stages.map(s => stColor[s.status]) }] },
+    options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false } } } });
+}
+const badge = { completed: "✅ completed", failed: "❌ failed", skipped: "⏭ skipped", pending: "⏳ pending" };
+const rowBg = { completed: "#ffffff", failed: "#fee2e2", pending: "#f8fafc", skipped: "#f8fafc" };
+$("stageTable").querySelector("tbody").innerHTML = R.stages.map(s =>
+  '<tr style="background:' + rowBg[s.status] + '"><td>' + s.name + '</td><td>' + badge[s.status] + '</td><td>' + fmtDur(s.durationMs) + '</td><td><a href="../artifacts/' + R.storyKey + '/' + s.artifact + '">' + s.artifact + '</a></td><td>' + (s.artifactSizeKb ? s.artifactSizeKb.toFixed(1) + " KB" : "—") + '</td></tr>').join("");
+</script>
 </body>
 </html>
+

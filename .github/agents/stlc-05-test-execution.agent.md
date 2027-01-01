@@ -5,9 +5,16 @@ description: >
   Runs the full Jest test suite and Playwright E2E tests,
   captures results and coverage, and produces a structured execution report.
 tools:
-  - "#search/codebase"
-  - "#execute/runInTerminal"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - run_in_terminal
+  - get_terminal_output
+  - get_errors
+model: claude-sonnet-4-5
 ---
 
 ## Summary
@@ -17,7 +24,7 @@ Stage 5 of the Agentic STLC pipeline. Runs all tests and produces a structured e
 
 ## Prerequisite Check
 
-Read `04-implementation-log.md`. Confirm it has at least one `✅` entry (at least one test file implemented). If only `❌ BLOCKED` entries exist, stop and ask the user to fix Stage 4 blockers before proceeding.
+Read `docs/agentic-stlc/artifacts/{KEY}/04-implementation-log.md`. Confirm it has at least one `✅` entry (at least one test file implemented). If only `❌ BLOCKED` entries exist, stop and ask the user to fix Stage 4 blockers before proceeding.
 
 ---
 
@@ -114,7 +121,7 @@ Read `docs/agentic-stlc/artifacts/{KEY}/stlc-state.json` and update:
 ```json
 {
   "stages": {
-    "test-execution": {
+    "execution": {
       "status": "completed",
       "completedAt": "<current ISO timestamp>",
       "artifact": "05-execution-report.md"

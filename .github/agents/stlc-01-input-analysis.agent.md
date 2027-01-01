@@ -5,9 +5,15 @@ description: >
   Accepts any input format — Jira story key, .csv file, .txt file, .md file, or raw pasted text —
   and produces a normalized test basis document with testable requirements and test surfaces.
 tools:
-  - "#search/codebase"
-  - "#web/fetch"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - atlassian_get_issue
+  - atlassian_search_issues
+model: claude-sonnet-4-5
 ---
 
 ## Summary
@@ -34,15 +40,16 @@ Determine the input format from what the orchestrator passed:
 
 ## Jira Fetch
 
-If input is a Jira story key, read `.env.local` to get credentials, then:
+If input is a Jira story key, use the `atlassian_get_issue` MCP tool:
 ```
-GET {JIRA_BASE_URL}/rest/api/3/issue/{KEY}
-Authorization: Basic base64({JIRA_EMAIL}:{JIRA_API_TOKEN})
-Accept: application/json
+atlassian_get_issue({ issueKey: "{KEY}" })
 ```
-Extract: `fields.summary`, `fields.description`, `fields.acceptanceCriteria` (or `fields.customfield_10016`).
 
-If Jira is unreachable or `.env.local` is not configured: ask the user to paste the story text directly.
+On first use, GitHub Copilot will open a browser OAuth flow to authenticate with Atlassian — prompt the user to complete it if asked.
+
+Extract from the response: `fields.summary`, `fields.description`, `fields.acceptanceCriteria` (or `fields.customfield_10016`).
+
+If the MCP tool is unavailable or authentication fails: ask the user to paste the story text directly.
 
 ---
 
@@ -98,13 +105,12 @@ Input format: {jira|file|text} | Story key: {KEY} | Test surfaces: {N identified
 
 ## Update stlc-state.json
 
-After writing the artifact, update the `stages.input-analysis` entry:
+After writing the artifact, update only these fields in the `stages.input-analysis` entry (do not overwrite `startedAt` or `durationMs` set by the orchestrator):
 ```json
 {
   "status": "completed",
   "completedAt": "<ISO timestamp>",
-  "artifact": "01-input-analysis.md",
-  "tokenUsage": 0
+  "artifact": "01-input-analysis.md"
 }
 ```
-Also set `inputFormat` and `storyKey` at the root level if they were detected from the input.
+Also set `inputFormat` (e.g. `"jira"`, `"file"`, or `"text"`) and `storyKey` at the root level.

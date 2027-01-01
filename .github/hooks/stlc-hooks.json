@@ -4,6 +4,8 @@
     "preToolUse": [
       {
         "type": "command",
+        "bash": "node .github/hooks/stlc-safety-guard.cjs",
+        "powershell": "node .github/hooks/stlc-safety-guard.cjs",
         "command": "node .github/hooks/stlc-safety-guard.cjs",
         "timeoutSec": 5
       }
@@ -11,6 +13,8 @@
     "postToolUse": [
       {
         "type": "command",
+        "bash": "node .github/hooks/stlc-activity-log.cjs",
+        "powershell": "node .github/hooks/stlc-activity-log.cjs",
         "command": "node .github/hooks/stlc-activity-log.cjs",
         "timeoutSec": 5
       }

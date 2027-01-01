@@ -18,10 +18,14 @@ const fs = require('node:fs');
 
 // Read-only tools — skip all checks immediately (fast path)
 const READ_ONLY_TOOLS = new Set([
-  'codebase', '#search/codebase', 'Grep', 'Glob', 'Read',
-  '#read/readFile', '#search/fileSearch', '#search/textSearch',
-  '#search/listDirectory', '#search/usages', '#search/changes',
-  'fetch', '#web/fetch',
+  'read_file',
+  'list_dir',
+  'file_search',
+  'grep_search',
+  'open_file',
+  'get_errors',
+  'get_terminal_output',
+  'validate_cves',
 ]);
 
 const DANGEROUS_TERMINAL_PATTERNS = [
@@ -34,10 +38,9 @@ const DANGEROUS_TERMINAL_PATTERNS = [
 
 // Files agents must not overwrite without user confirmation
 const PROTECTED_FILES = [
-  { re: /lib[/\\]store\.ts$/,       reason: 'lib/store.ts contains seed tasks t1–t5 — changes require design review' },
-  { re: /lib[/\\]types\.ts$/,       reason: 'lib/types.ts defines the core data model — changes require design review' },
-  { re: /stlc-state\.json$/,        reason: 'stlc-state.json is the pipeline state file — only the orchestrator should write it' },
-  { re: /metrics-history\.json$/,   reason: 'metrics-history.json is the append-only metrics ledger — written by git hooks, not agents' },
+  { re: /lib[/\\]store\.ts$/,    reason: 'lib/store.ts contains seed tasks t1–t5 — changes require design review' },
+  { re: /lib[/\\]types\.ts$/,    reason: 'lib/types.ts defines the core data model — changes require design review' },
+  { re: /stlc-state\.json$/,     reason: 'stlc-state.json is the pipeline state file — only the orchestrator should write it' },
 ];
 
 function allow()   { process.stdout.write('{}'); }
@@ -59,7 +62,7 @@ function main() {
   if (READ_ONLY_TOOLS.has(toolName)) { allow(); return; }
 
   // Guard: terminal commands
-  const isTerminal = toolName === 'run_in_terminal' || toolName === '#execute/runInTerminal' || toolName === 'Bash';
+  const isTerminal = toolName === 'run_in_terminal';
   if (isTerminal) {
     // Read the command value only — never interpolate it into a shell command
     const cmd = typeof toolArgs.command === 'string' ? toolArgs.command : '';
@@ -73,8 +76,7 @@ function main() {
   }
 
   // Guard: file writes to protected paths
-  const isWrite = ['create_file', '#edit/createFile', 'Write', 'Edit',
-                   'insert_edit_into_file', '#edit/editFiles'].includes(toolName);
+  const isWrite = ['create_file', 'insert_edit_into_file', 'replace_string_in_file', 'apply_patch'].includes(toolName);
   if (isWrite) {
     const rawPath = typeof toolArgs.path === 'string' ? toolArgs.path
       : typeof toolArgs.file_path === 'string' ? toolArgs.file_path : '';

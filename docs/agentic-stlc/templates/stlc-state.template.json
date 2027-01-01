@@ -6,14 +6,14 @@
   "startedAt": "",
   "lastUpdatedAt": "",
   "stages": {
-    "input-analysis":    { "status": "pending" },
-    "test-plan":         { "status": "pending" },
-    "test-case-design":  { "status": "pending" },
-    "implementation":    { "status": "pending" },
-    "execution":         { "status": "pending" },
-    "defect-triage":     { "status": "pending" },
-    "metrics-dashboard": { "status": "pending" },
-    "pr":                { "status": "pending" }
+    "input-analysis":    { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "test-plan":         { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "test-case-design":  { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "implementation":    { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "execution":         { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "defect-triage":     { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "metrics-dashboard": { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 },
+    "pr":                { "status": "pending", "startedAt": "", "completedAt": "", "durationMs": 0, "artifact": "", "artifactSizeKb": 0, "retryCount": 0 }
   },
   "metrics": {
     "testCasesDesigned": 0,

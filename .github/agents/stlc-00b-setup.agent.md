@@ -6,12 +6,20 @@ description: >
   Creates config files, test fixtures, and git hooks.
   Run ONCE per repo before the first pipeline run — never called by the orchestrator.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
-  - "#execute/runInTerminal"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - replace_string_in_file
+  - run_in_terminal
+  - get_terminal_output
+  - get_errors
+model: claude-sonnet-4-5
 ---
 
-You are the STLC one-time setup agent. Your job is to prepare the kata-taskmanager repo for the full STLC test suite. Run this agent ONCE before the first `/stlc-run`.
+You are the STLC one-time setup agent. Your job is to prepare the kata-taskmanager repo for the full STLC test suite. Run this agent ONCE before the first pipeline run.
 
 ## What You Do
 
@@ -257,32 +265,48 @@ rm -f "$METRICS_FILE"
 Create `.githooks/post-commit`:
 ```bash
 #!/bin/bash
-# STLC post-commit: update metrics-history.json with current repo test counts
+# STLC post-commit hook
+# After every commit, tallies the current repo test count and appends
+# a snapshot entry to docs/agentic-stlc/metrics/metrics-commits.json.
+#
+# NOTE: metrics-history.json is written exclusively by Stage 7 (stlc-07-metrics-dashboard.md)
+# with pipeline-run data. This hook writes to a separate file to avoid schema conflicts.
 
 METRICS_DIR="docs/agentic-stlc/metrics"
-HISTORY_FILE="$METRICS_DIR/metrics-history.json"
+COMMITS_FILE="$METRICS_DIR/metrics-commits.json"
 
 if [ ! -d "$METRICS_DIR" ]; then exit 0; fi
 
-COMMIT=$(git rev-parse HEAD)
+COMMIT=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-TOTAL_TEST_FILES=$(find . -name "*.test.ts" -o -name "*.test.js" -o -name "*.spec.ts" -o -name "*.spec.js" 2>/dev/null | grep -v node_modules | grep -v ".next" | wc -l | tr -d ' ')
-TOTAL_TESTS=$(grep -rE --include="*.test.ts" --include="*.test.js" --include="*.spec.ts" --include="*.spec.js" '(it|test)\(' . 2>/dev/null | grep -v node_modules | wc -l | tr -d ' ')
+
+TOTAL_TEST_FILES=$(
+  find . \( -name "*.test.ts" -o -name "*.test.js" -o -name "*.spec.ts" -o -name "*.spec.js" \) \
+    -not -path "*/node_modules/*" -not -path "*/.next/*" 2>/dev/null | wc -l | tr -d ' '
+)
+TOTAL_TESTS=$(
+  grep -rE --include="*.test.ts" --include="*.test.js" --include="*.spec.ts" --include="*.spec.js" \
+    '(it|test)\(' . 2>/dev/null \
+    | grep -v node_modules | grep -v ".next" | wc -l | tr -d ' '
+)
 
 ENTRY="{\"commit\":\"$COMMIT\",\"timestamp\":\"$TIMESTAMP\",\"testFilesTotal\":$TOTAL_TEST_FILES,\"testCasesTotal\":$TOTAL_TESTS}"
 
-if [ -f "$HISTORY_FILE" ]; then
+if command -v node &>/dev/null; then
   node -e "
   const fs = require('fs');
-  const data = JSON.parse(fs.readFileSync('$HISTORY_FILE', 'utf8'));
-  data.push($ENTRY);
-  fs.writeFileSync('$HISTORY_FILE', JSON.stringify(data, null, 2));
-  " 2>/dev/null || true
-else
-  echo "[$ENTRY]" > "$HISTORY_FILE"
+  const file = '$COMMITS_FILE';
+  try {
+    const existing = JSON.parse(fs.readFileSync(file, 'utf8') || '[]');
+    existing.push($ENTRY);
+    fs.writeFileSync(file, JSON.stringify(existing, null, 2));
+  } catch (e) {
+    fs.writeFileSync(file, JSON.stringify([$ENTRY], null, 2));
+  }
+  " 2>/dev/null && echo "📊 Test snapshot: $TOTAL_TEST_FILES test files | $TOTAL_TESTS test cases → metrics-commits.json updated"
 fi
 
-echo "📊 Test snapshot: $TOTAL_TEST_FILES test files | $TOTAL_TESTS test cases"
+exit 0
 ```
 
 ### Step 9 — Activate git hooks
@@ -291,6 +315,8 @@ Run:
 ```bash
 git config core.hooksPath .githooks
 chmod +x .githooks/pre-commit .githooks/prepare-commit-msg .githooks/post-commit
+```
+> **Windows users**: run the `chmod` line in Git Bash, not PowerShell. Git Bash ships with Windows Git and supports `chmod`.
 ```
 
 ### Step 10 — Create STLC directory structure
@@ -310,5 +336,5 @@ Print a summary:
   npm scripts:    test, test:coverage, test:unit, test:api, test:e2e ✓
   Git hooks:      pre-commit, prepare-commit-msg, post-commit ✓
 
-Next step: Run /stlc-run KT-12 to start the STLC pipeline.
+Next step: Run @stlc-orchestrator KT-12 to start the STLC pipeline.
 ```

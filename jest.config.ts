@@ -15,6 +15,8 @@ const config: Config = {
       testEnvironment: 'node',
       testMatch: ['<rootDir>/__tests__/integration/**/*.test.ts'],
       transform: { '^.+\\.tsx?$': 'ts-jest' },
+      setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+      moduleNameMapper: { '^@/(.*)$': '<rootDir>/$1' },
     },
     {
       displayName: 'api',

@@ -5,9 +5,15 @@ description: >
   Synthesizes all STLC artifacts into a PR description and creates the GitHub PR
   via GitHub REST API (falls back to gh CLI). Prerequisite: Stage 6 verdict must be Go.
 tools:
-  - "#search/codebase"
-  - "#execute/runInTerminal"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - run_in_terminal
+  - get_terminal_output
+model: claude-sonnet-4-5
 ---
 
 ## Summary
@@ -60,7 +66,7 @@ Closes: {Jira story URL if Jira key detected, e.g. https://{JIRA_BASE_URL}/brows
 **Playwright E2E**: {N passed} / {N total}
 **Defects found**: {N} ({severities}) — {all resolved / N deferred}
 
-Full metrics: `docs/agentic-stlc/metrics/dashboard.html`
+Full metrics: `docs/agentic-stlc/metrics/index.html`
 
 ## Coverage Gaps
 
@@ -86,7 +92,7 @@ Full metrics: `docs/agentic-stlc/metrics/dashboard.html`
 
 ## Step 3 — Create GitHub PR
 
-Read `.env.local` for `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`.
+Check whether `.env.local` exists and contains `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`. If the file is missing or any variable is absent, skip the curl method entirely and go straight to the `gh CLI` fallback below.
 
 Get current branch:
 ```bash
@@ -100,7 +106,15 @@ Push branch if no upstream:
 git push -u origin $(git branch --show-current) 2>&1 | head -5
 ```
 
-**Primary: GitHub REST API via curl**
+**Primary: gh CLI** (preferred — works on Windows without `jq`)
+```bash
+gh pr create \
+  --title "${PR_TITLE}" \
+  --body-file "docs/agentic-stlc/artifacts/${KEY}/08-pr-description.md" \
+  --base main
+```
+
+**Fallback: GitHub REST API via curl** (only if `gh` is not installed and `GITHUB_TOKEN` is available — requires `jq`)
 ```bash
 export KEY="{KEY}"
 export PR_TITLE="test(${KEY}): {story title in lowercase}"
@@ -114,14 +128,6 @@ curl -s -X POST \
 
 Confirm the response contains `html_url`. If not, print the full response and stop.
 
-**Fallback: gh CLI** (if `GITHUB_TOKEN` not set or curl fails)
-```bash
-gh pr create \
-  --title "${PR_TITLE}" \
-  --body-file "docs/agentic-stlc/artifacts/${KEY}/08-pr-description.md" \
-  --base main
-```
-
 **Last resort**: If neither is available, print the contents of `08-pr-description.md` and tell the user to open the PR manually from the GitHub web UI.
 
 ---
@@ -133,9 +139,7 @@ After PR is confirmed created:
 ```bash
 git add docs/agentic-stlc/artifacts/${KEY}/ docs/agentic-stlc/metrics/
 git status
-git commit -m "test(${KEY}): add STLC pipeline artifacts and metrics
-
-Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
+git commit -m "test(${KEY}): add STLC pipeline artifacts and metrics"
 ```
 
 ---
