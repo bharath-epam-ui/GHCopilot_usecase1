@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic STLC — How each feature is implemented</title>
+<style>
+  :root { --bg:#ffffff; --surface:#f8fafc; --surface2:#eef2f7; --border:#e2e8f0; --text:#1e293b; --muted:#64748b; --accent:#3b82f6; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --code:#0f172a; --codetext:#e2e8f0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f172a; --surface:#1e293b; --surface2:#273449; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --code:#020617; } }
+  :root[data-theme="dark"] { --bg:#0f172a; --surface:#1e293b; --surface2:#273449; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --code:#020617; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; padding:16px; line-height:1.45; }
+  a { color:var(--accent); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  h1 { font-size:1.4rem; }
+  .nav a, .btn { display:inline-block; font-size:.85rem; padding:6px 12px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:12px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  input[type=search], input[type=text], input[type=number], select { font:inherit; font-size:.85rem; padding:6px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); }
+  .pill { padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; font-size:.8rem; font-family:inherit; }
+  .pill.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:14px; align-items:start; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .card.hidden { display:none; }
+  .card.open { grid-column:1/-1; }
+  .head { padding:14px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .ico { font-size:1.6rem; line-height:1; }
+  .head h3 { font-size:1rem; }
+  .head p { color:var(--muted); font-size:.85rem; margin-top:2px; }
+  .tag { display:inline-block; font-size:.68rem; padding:1px 8px; border-radius:999px; background:var(--surface2); color:var(--muted); margin-right:4px; margin-top:6px; }
+  .tag.done { background:rgba(34,197,94,.18); color:var(--ok); }
+  .tag.part { background:rgba(245,158,11,.18); color:var(--warn); }
+  .chev { margin-left:auto; color:var(--muted); transition:transform .15s; }
+  .card.open .chev { transform:rotate(90deg); }
+  .body { display:none; border-top:1px solid var(--border); padding:14px; }
+  .card.open .body { display:block; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tab { padding:5px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; font-size:.8rem; font-family:inherit; }
+  .tab.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .pane { display:none; font-size:.9rem; } .pane.on { display:block; }
+  .pane ul { margin:6px 0 6px 18px; }
+  .pane li { margin:3px 0; }
+  code { background:var(--surface2); padding:1px 5px; border-radius:4px; font-size:.82em; }
+  pre { background:var(--code); color:var(--codetext); border-radius:8px; padding:10px; font-size:.75rem; overflow:auto; max-height:280px; margin:8px 0; white-space:pre; }
+  .note { border-left:3px solid var(--warn); padding:6px 10px; background:rgba(245,158,11,.08); font-size:.85rem; margin:8px 0; border-radius:0 6px 6px 0; }
+  .good { border-left:3px solid var(--ok); padding:6px 10px; background:rgba(34,197,94,.08); font-size:.85rem; margin:8px 0; border-radius:0 6px 6px 0; }
+  .demo { border:1px dashed var(--accent); border-radius:10px; padding:12px; margin-top:10px; }
+  .demo h4 { font-size:.85rem; color:var(--accent); margin-bottom:8px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0; }
+  .out { font-family:ui-monospace,Consolas,monospace; font-size:.78rem; background:var(--code); color:var(--codetext); padding:10px; border-radius:8px; white-space:pre-wrap; min-height:48px; }
+  .out .bad { color:#fca5a5; } .out .okc { color:#86efac; } .out .ask { color:#fcd34d; }
+  .flowrow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
+  .fl { padding:6px 10px; border:1px solid var(--border); background:var(--surface2); border-radius:8px; font-size:.78rem; cursor:pointer; font-family:inherit; color:var(--text); }
+  .fl.on { border-color:var(--accent); background:rgba(59,130,246,.15); }
+  .arr { color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; margin:8px 0; }
+  th, td { padding:6px 9px; border:1px solid var(--border); text-align:left; vertical-align:top; }
+  th { background:var(--surface2); }
+  .tw { overflow-x:auto; }
+  footer { margin-top:24px; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agentic STLC — How each feature is implemented</h1>
+  <div class="nav">
+    <a href="pipeline-workflow.html">← Pipeline workflow</a>
+    <a href="index.html">Metrics dashboard</a>
+    <button class="btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+</header>
+<p class="sub">Every card explains the mechanism, points to the file that implements it, shows evidence from the KT-3 run, and says plainly what is <i>not</i> done yet. Click a card to open it; some have a live demo.</p>
+
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search features…" aria-label="Search features">
+  <button class="pill on" data-cat="all">All</button>
+  <button class="pill" data-cat="memory">Memory &amp; state</button>
+  <button class="pill" data-cat="efficiency">Efficiency</button>
+  <button class="pill" data-cat="config">Configuration</button>
+  <button class="pill" data-cat="observe">Observability</button>
+  <button class="pill" data-cat="automation">Hooks &amp; commands</button>
+</div>
+
+<div class="grid" id="grid"></div>
+<footer>Status legend: <span class="tag done">implemented</span> works as designed · <span class="tag part">partial</span> implemented with a stated limitation or opportunity.</footer>
+
+<script>
+// ─────────────── Feature content (sourced from the repo files named in each card) ───────────────
+const F = [
+{ id:"memory", cat:"memory", icon:"🧠", title:"Memory Management", status:"done", blurb:"Cross-session QA knowledge that survives between pipeline runs.",
+  how:[
+    "<code>docs/agentic-stlc/memory/stlc-memory.md</code> holds <b>permanent rules</b> (RULE-NN, never deleted) and <b>temporal observations</b> (OBS-NN, date-stamped, 3 lines each). Budget: 10 + 10 entries.",
+    "The orchestrator reads it <b>once</b> at pipeline start and passes the relevant <code>[MEMORY: RULE-NN]</code> annotations to every stage, instead of each stage re-reading it.",
+    "Stage 1 annotates the story with applicable rules; Stage 3 designs around them (e.g. never delete seed tasks t1–t5); Stage 6 treats a failure that matches a rule as a <i>known constraint</i>, not a defect.",
+    "Stage 6 appends a new OBS only when a genuinely new, non-obvious fact appears and the file has fewer than 20 entries. Stale temporal entries (>6 months) are pruned when over the limit."
+  ],
+  files:["docs/agentic-stlc/memory/stlc-memory.md","stlc-00-orchestrator.agent.md (step 3: Read memory)","stlc-06-defect-triage.agent.md (Update stlc-memory.md)","skills/stlc-skill-context-efficiency (memory before re-reading)"],
+  code:"RULE-01: Seed tasks t1–t5 must never be deleted by test cases\n         → Use UUIDs from test-created tasks for all DELETE operations\nRULE-02: Store falls back to in-memory silently when Redis is unreachable\n         → Set KV_REST_API_URL=undefined in jest.setup.ts\n...\nOBS-01 [2027-01-01]: Unit tests importing lib/store.ts fail under jsdom\n         → Add `/** @jest-environment node */` to unit test files that import the store",
+  evidence:"KT-3 loaded RULE-01…05 in Stage 1 and applied them in the test design (no DELETE on t1–t5, per-user namespaces asserted). When the unit suite failed under jsdom, Stage 6 recorded <b>OBS-01</b> so the next story avoids the same failure.",
+  caveat:"Memory is plain Markdown maintained by agent instructions; nothing enforces the 10+10 budget or the 6-month pruning in code." },
+
+{ id:"state", cat:"memory", icon:"🗂️", title:"State Management", status:"done", blurb:"One JSON file is the single source of truth for a run.",
+  how:[
+    "<code>docs/agentic-stlc/artifacts/&lt;KEY&gt;/stlc-state.json</code> is created by the orchestrator from <code>templates/stlc-state.template.json</code>.",
+    "Per stage: <code>status</code> (pending → in-progress → completed | failed), <code>startedAt</code>, <code>completedAt</code>, <code>durationMs</code>, <code>artifact</code>, <code>artifactSizeKb</code>, <code>retryCount</code>. Run-level: <code>metrics</code> (designed/implemented/passed/failed/defects/coverage) and <code>approvalGates</code>.",
+    "It makes the pipeline <b>resumable</b> (<code>/stlc-resume</code> continues at the first pending stage), <b>inspectable</b> (<code>/stlc-status</code>) and <b>timed</b> (feeds the dashboard's timing chart).",
+    "The safety-guard hook asks for confirmation when an agent tries to write <code>stlc-state.json</code> with a file-edit tool, because only the orchestrator should own it."
+  ],
+  files:["docs/agentic-stlc/templates/stlc-state.template.json","artifacts/KT-3/stlc-state.json","hooks/stlc-safety-guard.cjs (PROTECTED_FILES)","prompts/stlc-status.prompt.md, stlc-resume.prompt.md"],
+  code:"\"implementation\": {\n  \"status\": \"completed\",\n  \"startedAt\": \"2027-01-01T13:51:13Z\",\n  \"completedAt\": \"2027-01-01T13:52:38Z\",\n  \"durationMs\": 84608,\n  \"artifact\": \"04-implementation-log.md\",\n  \"artifactSizeKb\": 1.2,\n  \"retryCount\": 0\n},\n\"approvalGates\": { \"testPlanApproved\": true, \"testCasesApproved\": true,\n                  \"defectDispositionApproved\": true, \"metricsApproved\": true }",
+  evidence:"KT-3's state file recorded all eight stages with real durations (stage 5 was the longest at 150 s) and every approval gate flipping to <code>true</code> as you typed “proceed”.",
+  caveat:"The guard only inspects file-edit tools; a terminal command can still modify the file (the KT-3 run updated it via PowerShell)." },
+
+{ id:"tokens", cat:"efficiency", icon:"⚡", title:"Token Optimization", status:"done", blurb:"Rules that keep each stage's prompt small.",
+  how:[
+    "<b>Summary-first:</b> every artifact starts with a 3-line <code>## Summary</code>; downstream stages read only that unless they truly need the body (e.g. Stage 4 needs every test case).",
+    "<b>Pass paths, not content:</b> the orchestrator hands stage agents file paths and memory annotations instead of pasting artifacts into prompts.",
+    "<b>Memory before re-reading:</b> if a RULE/OBS answers the question, skip loading the source file.",
+    "<b>Minimum-files table:</b> per stage, which source files to load and which never to load (e.g. Stage 5 loads no source at all).",
+    "<b>5-file stop rule:</b> after five reads without finding the fact, stop and ask rather than keep loading.",
+    "<b>Hook fast-path:</b> the safety guard returns immediately for read-only tools, so the guard adds almost no latency or output."
+  ],
+  files:["skills/stlc-skill-context-efficiency/SKILL.md","stlc-00-orchestrator.agent.md (Context Efficiency)","hooks/stlc-safety-guard.cjs (READ_ONLY_TOOLS)"],
+  code:"| Stage | Load these source files                  | Never load                    |\n| 2     | First 20 lines of each in-scope route    | lib/store.ts internals        |\n| 5     | No source files — run commands           | Any source file               |\n| 6     | 05-execution-report.md failures only     | store, routes, components     |\n| 8     | 07-metrics-summary.md full; rest Summary | Any source file               |",
+  evidence:"Stage artifacts in KT-3 are small (1.2–10.6 KB) and each opens with a Summary line; Stage 5 ran only terminal commands.",
+  caveat:"These are instructions the model follows, not enforced limits, and no token counts are measured. A token/cost metric per stage would be a natural next addition to <code>stlc-state.json</code>." },
+
+{ id:"context", cat:"efficiency", icon:"🧩", title:"Context Management", status:"done", blurb:"What each agent knows, when, and how it is nudged.",
+  how:[
+    "<b>Artifacts as hand-offs:</b> each stage reads the previous stage's numbered file (01…08), so no stage depends on chat history. A paused or resumed run rebuilds context from files.",
+    "<b>Skills load on demand:</b> test-oracle (Stage 3), test-code-quality (4), defect-analysis (6), metrics-interpretation (7), context-efficiency (any stage reading &gt;3 files). Each has <code>user-invocable: false</code>, so it is pulled in by the stage, not by the user.",
+    "<b>postToolUse context injection:</b> when a test file is written, the activity-log hook returns <code>additionalContext</code> reminding the model to add a <code>TC-{TYPE}-{KEY}-{NNN}</code> comment.",
+    "<b>Explicit overflow flag:</b> if context runs out, the output is marked <code>[CONTEXT-LIMIT: could not load …]</code> instead of silently being incomplete.",
+    "<b>Approval gates</b> bound the blast radius: a human reviews plan, cases, defect verdict and metrics before the next heavy stage.",
+    "<b>Repository instructions:</b> <code>.github/stlc-instructions.md</code> gives Copilot the pipeline map, slash commands, artifact layout and test ids."
+  ],
+  files:[".github/stlc-instructions.md","skills/*/SKILL.md","hooks/stlc-activity-log.cjs (additionalContext)","stlc-skill-context-efficiency (CONTEXT-LIMIT flag)"],
+  code:"{ \"additionalContext\":\n  \"📝 Test file created: e2e/kt3.spec.ts\\nEvery test case must include a TC-{TYPE}-{KEY}-{NNN} comment linking it to 03-test-cases.md.\" }",
+  evidence:"All 22 KT-3 tests carry a <code>// TC-…-KT3-NNN</code> comment, and the traceability matrix in <code>03-test-cases.md</code> maps each requirement to its tests.",
+  caveat:"In KT-3 stage agents ran inline in one conversation because sub-agents were unavailable, so the isolation benefit of separate contexts was not realised." },
+
+{ id:"models", cat:"config", icon:"🎛️", title:"Model Optimization", status:"part", blurb:"Per-agent model selection via front matter.",
+  how:[
+    "Every agent declares its model in front matter: <code>model: claude-sonnet-4-5</code>. Changing a model for one stage is a one-line edit in that agent file.",
+    "Because stages are separate agent files, cost/quality can be tuned <b>per stage</b> rather than for the whole pipeline.",
+    "<b>Fallback design:</b> the orchestrator tries <code>run_subagent</code> and, if it fails, reads the stage file and runs it inline.",
+    "<b>Tool scoping</b> also trims the model's decision space: e.g. Stage 6 has read/create tools only, Stage 5 adds terminal tools, Stage 1 adds Jira MCP tools."
+  ],
+  files:[".github/agents/*.agent.md (model: front matter)","stlc-00-orchestrator.agent.md (Running Each Stage, step 2)"],
+  code:"---\nname: stlc-03-test-case-design\ndescription: >\n  Stage 3 of the Agentic STLC pipeline. Produces detailed structured test cases ...\ntools: [read_file, list_dir, file_search, grep_search, create_file, insert_edit_into_file]\nmodel: claude-sonnet-4-5\n---",
+  evidence:"During KT-3 the <code>claude-sonnet-4-5</code> model was not available in the environment, <code>run_subagent</code> failed to launch the stage agents, and the inline fallback completed every stage.",
+  caveat:"<b>Not yet tiered:</b> all agents use the same model. Suggested (not implemented): a stronger model for reasoning-heavy stages 3 and 6, a lighter one for mechanical stages 5 and 8. Make sure the named model exists in your Copilot plan, or the sub-agent path will fail and fall back." },
+
+{ id:"frontmatter", cat:"config", icon:"📑", title:"Front Matter", status:"done", blurb:"YAML headers that configure agents, prompts and skills.",
+  how:[
+    "<b>Agents</b> (<code>.github/agents/*.agent.md</code>): <code>name</code>, <code>description</code> (what the orchestrator matches on), <code>tools</code> allow-list, <code>model</code>, and — for the orchestrator — per-agent <code>hooks</code>.",
+    "<b>Prompts / slash commands</b> (<code>.github/prompts/*.prompt.md</code>): <code>name</code>, <code>description</code>, <code>argument-hint</code>, <code>agent</code> (<code>agent</code> or <code>ask</code> mode) and <code>tools</code>.",
+    "<b>Skills</b> (<code>.github/skills/*/SKILL.md</code>): <code>name</code>, <code>description</code>, <code>user-invocable: false</code>.",
+    "Body text below the front matter is the agent's instruction set."
+  ],
+  files:[".github/agents/stlc-00-orchestrator.agent.md",".github/prompts/stlc-resume.prompt.md",".github/skills/stlc-skill-test-oracle/SKILL.md"],
+  code:"# agent\nname: stlc-orchestrator\ntools: [run_subagent, ask_questions, atlassian/getJiraIssue, ...]\nhooks:\n  preToolUse:  [{ type: command, powershell: node .github/hooks/stlc-safety-guard.cjs, timeoutSec: 5 }]\n  postToolUse: [{ type: command, powershell: node .github/hooks/stlc-activity-log.cjs, timeoutSec: 5 }]\nmodel: claude-sonnet-4-5\n\n# prompt (slash command)\nname: stlc-status\nargument-hint: Optional story key, e.g. KT-12\nagent: ask        # read-only mode\n\n# skill\nname: stlc-skill-test-oracle\nuser-invocable: false",
+  evidence:"<code>/stlc-status</code> uses <code>agent: ask</code> (read-only, cannot edit files) while <code>/stlc-resume</code> and <code>/stlc-report</code> use <code>agent: agent</code> because they write state and artifacts.",
+  caveat:"The agent files were renamed from <code>.md</code> to <code>.agent.md</code> so Copilot discovers them; the descriptions matter because the orchestrator selects sub-agents by name." },
+
+{ id:"observability", cat:"observe", icon:"📈", title:"Observability &amp; Metrics Dashboards", status:"done", blurb:"Three dashboards plus a raw activity log.",
+  how:[
+    "<b>Pipeline HTML dashboard</b> (Stage 7): self-contained page with Chart.js — stat tiles, test breakdown by type and priority, pass/fail doughnut, coverage gauges vs thresholds, traceability matrix, defects, trend and per-stage timing. Published on GitHub Pages.",
+    "<b>Grafana (Prometheus)</b>: the daily ETL reads <code>[STLC-METRICS]</code> commit blocks and pushes <code>stlc_testCasesTotal</code>, <code>stlc_testFilesTotal</code> … via Influx line protocol.",
+    "<b>Grafana (Infinity)</b>: an importable dashboard reading <code>pipeline-runs.json</code> and <code>metrics-history.json</code> from Pages for pass/fail, coverage, defects and duration.",
+    "<b>Activity log:</b> the postToolUse hook appends <code>test_file_created</code>, <code>stlc_artifact</code> and <code>test_run</code> events to <code>pipeline-activity.jsonl</code>.",
+    "<b>Why two JSON files:</b> CI rewrites <code>metrics-history.json</code> from commit history, so per-run pipeline data lives durably in <code>pipeline-runs.json</code>."
+  ],
+  files:["metrics/index.html","metrics/grafana-dashboard.json","metrics/pipeline-runs.json","workflows/stlc-metrics-ci.yml","workflows/stlc-metrics-etl.yml","skills/stlc-skill-metrics-interpretation"],
+  evidence:"KT-3: dashboard at <a href='https://bharath-epam-ui.github.io/GHCopilot_usecase1/'>GitHub Pages</a>; the Prometheus series <code>stlc_testCasesAdded{storyKey=\"KT_3\"}</code> is queryable in Grafana Explore; the Infinity dashboard shows 22 passed, 0 failed, 26.4% coverage.",
+  caveat:"Prometheus only receives commit-hook metrics (files/cases added and totals). Pass/fail, coverage and defects are in the Infinity dashboard and the HTML page. Grafana Cloud rejects old samples, so the ETL stamps points at ingest time.",
+  demo:"flow" },
+
+{ id:"slash", cat:"automation", icon:"⌨️", title:"Slash Commands", status:"done", blurb:"/stlc-status, /stlc-resume, /stlc-report.",
+  how:[
+    "Defined as prompt files in <code>.github/prompts/</code> — each is a reusable command with a one-line <code>argument-hint</code>.",
+    "<code>/stlc-status [KEY]</code> — reads the state file and prints a stage table (ask mode, read-only). Auto-detects the most recent run if no key is given.",
+    "<code>/stlc-resume [KEY]</code> — continues from the first pending stage; on a failed stage it asks <b>retry</b> or <b>skip</b>; honours approval gates.",
+    "<code>/stlc-report KEY</code> — regenerates the Stage 7 dashboard without re-running tests.",
+    "The pipeline itself starts with an agent mention: <code>@stlc-orchestrator KT-12</code> (Jira key, file path or pasted story)."
+  ],
+  files:[".github/prompts/stlc-status.prompt.md",".github/prompts/stlc-resume.prompt.md",".github/prompts/stlc-report.prompt.md",".github/stlc-instructions.md"],
+  evidence:"This is the same state file the KT-3 run produced; <code>/stlc-status KT-3</code> would render its eight stages from it.",
+  caveat:"Slash commands and <code>@agent</code> mentions work in Copilot Chat; they are not shell commands.",
+  demo:"slash" },
+
+{ id:"githooks", cat:"automation", icon:"🪝", title:"Pre / Post-commit hooks → test-case metrics", status:"done", blurb:"Git hooks count tests and stamp every commit.",
+  how:[
+    "Hooks live in <code>.githooks/</code>, activated once with <code>git config core.hooksPath .githooks</code> (done by <code>@stlc-setup</code>).",
+    "<b>pre-commit</b>: counts staged test files and newly added <code>it(</code>/<code>test(</code> lines. <b>Blocks the commit</b> if test files are staged with zero test cases.",
+    "<b>prepare-commit-msg</b>: appends a <code>[STLC-METRICS]</code> block (story key from the branch name, files/cases added, repo totals, timestamp) to the commit message.",
+    "<b>post-commit</b>: appends a snapshot {commit, timestamp, testFilesTotal, testCasesTotal} to <code>metrics-commits.json</code>.",
+    "CI and the Grafana ETL later parse the <code>[STLC-METRICS]</code> blocks from git history."
+  ],
+  files:[".githooks/pre-commit",".githooks/prepare-commit-msg",".githooks/post-commit","docs/agentic-stlc/metrics/metrics-commits.json"],
+  code:"[STLC-METRICS]\nstoryKey: KT-3\ntestFilesAdded: 4\ntestCasesAdded: 21\ntestFilesTotal: 4\ntestCasesTotal: 21\ntimestamp: 2027-01-01T14:04:51Z\n[/STLC-METRICS]",
+  evidence:"The KT-3 commit printed “Test files staged: 4 | Test cases added: 21” and carried the block above; it is what reached Prometheus as <code>stlc_testCasesAdded = 21</code>.",
+  caveat:"Counting is a text match on <code>it(</code>/<code>test(</code>, so a parameterised <code>it.each</code> counts once: the hook says 21 while the pipeline reports 22 test cases. The branch must contain the story key (e.g. <code>test/KT-3-…</code>) or the key is UNKNOWN.",
+  demo:"commit" },
+
+{ id:"toolhooks", cat:"automation", icon:"🛡️", title:"Copilot tool hooks (pre / post tool use)", status:"done", blurb:"Guardrails and activity logging around every agent tool call.",
+  how:[
+    "Declared in the orchestrator's front matter and in <code>.github/hooks/stlc-hooks.json</code>.",
+    "<b>preToolUse → stlc-safety-guard.cjs</b>: read-only tools pass instantly; terminal commands matching <code>rm -rf</code>, <code>git reset --hard</code>, <code>git clean -f</code>, <code>git push --force</code> or <code>drop table</code> trigger an <b>ask</b>; writes to <code>lib/store.ts</code>, <code>lib/types.ts</code> or <code>stlc-state.json</code> also ask.",
+    "<b>postToolUse → stlc-activity-log.cjs</b>: logs test-file creation, stage-artifact writes and test runs to <code>pipeline-activity.jsonl</code>, and injects the TC-comment reminder into context."
+  ],
+  files:[".github/hooks/stlc-safety-guard.cjs",".github/hooks/stlc-activity-log.cjs",".github/hooks/stlc-hooks.json"],
+  evidence:"Protects the seed data and data model (RULE-01 relevance) and keeps an audit trail of which tests were written and run.",
+  caveat:"The guard checks the tool name and arguments, not what a shell command ultimately does beyond its pattern list. Whether a hook fires depends on the Copilot client supporting agent hooks.",
+  demo:"guard" },
+
+{ id:"skills", cat:"config", icon:"🎓", title:"Skills (expert knowledge packs)", status:"done", blurb:"Reusable domain guidance loaded by the stage that needs it.",
+  how:[
+    "Five <code>SKILL.md</code> files: <b>test-oracle</b> (risk scoring, edge cases, partitions), <b>test-code-quality</b> (Next.js App Router, Playwright rules), <b>defect-analysis</b> (severity rubric, Go/No-Go), <b>metrics-interpretation</b> (coverage thresholds, summary template), <b>context-efficiency</b>.",
+    "Each stage's agent file says which skill to read <b>first</b>, so expertise stays out of context until needed."
+  ],
+  files:[".github/skills/*/SKILL.md"],
+  evidence:"KT-3's design applied the oracle's auth edge cases (token after logout, wrong prefix, empty bearer); the triage followed the defect rubric; the dashboard's coverage wording followed the metrics skill.",
+  caveat:"Skill thresholds (e.g. 90% lines for <code>lib/store.ts</code>) are stricter than the values in <code>jest.config.ts</code>; the mismatch is visible in the KT-3 report." }
+];
+
+// ─────────────── Render ───────────────
+const $ = (s, r) => (r || document).querySelector(s);
+const grid = $("#grid");
+let cat = "all", query = "";
+
+function tabs(card, f) {
+  const panes = [["How it works", "<ul>" + f.how.map(x => "<li>" + x + "</li>").join("") + "</ul>"],
+                 ["Where in the repo", "<ul>" + f.files.map(x => "<li><code>" + x + "</code></li>").join("") + "</ul>" + (f.code ? "<pre></pre>" : "")],
+                 ["KT-3 evidence", '<div class="good">' + f.evidence + "</div>"],
+                 ["Limits &amp; next steps", '<div class="note">' + f.caveat + "</div>"]];
+  const bar = document.createElement("div"); bar.className = "tabs";
+  const wrap = document.createElement("div");
+  panes.forEach(([t, h], i) => {
+    const b = document.createElement("button"); b.className = "tab" + (i === 0 ? " on" : ""); b.type = "button"; b.innerHTML = t; bar.appendChild(b);
+    const p = document.createElement("div"); p.className = "pane" + (i === 0 ? " on" : ""); p.innerHTML = h; wrap.appendChild(p);
+    b.onclick = (e) => { e.stopPropagation(); bar.querySelectorAll(".tab").forEach(x => x.classList.remove("on")); wrap.querySelectorAll(".pane").forEach(x => x.classList.remove("on")); b.classList.add("on"); p.classList.add("on"); };
+  });
+  const pre = wrap.querySelector("pre"); if (pre) pre.textContent = f.code;
+  const frag = document.createDocumentFragment(); frag.appendChild(bar); frag.appendChild(wrap); return frag;
+}
+
+F.forEach(f => {
+  const c = document.createElement("div"); c.className = "card"; c.dataset.cat = f.cat; c.dataset.text = (f.title + " " + f.blurb + " " + f.how.join(" ")).toLowerCase();
+  c.innerHTML = '<div class="head" role="button" tabindex="0"><div class="ico">' + f.icon + '</div><div style="flex:1"><h3>' + f.title + '</h3><p>' + f.blurb + '</p><span class="tag ' + f.status + '">' + (f.status === "done" ? "implemented" : "partial") + '</span></div><div class="chev">▶</div></div><div class="body"></div>';
+  const body = c.querySelector(".body"); body.appendChild(tabs(c, f));
+  if (f.demo) { const d = document.createElement("div"); d.className = "demo"; body.appendChild(d); }
+  const head = c.querySelector(".head");
+  const toggle = () => c.classList.toggle("open");
+  head.onclick = toggle; head.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+  grid.appendChild(c);
+});
+
+function applyFilter() {
+  grid.querySelectorAll(".card").forEach(c => {
+    const okCat = cat === "all" || c.dataset.cat === cat; const okQ = !query || c.dataset.text.includes(query);
+    c.classList.toggle("hidden", !(okCat && okQ));
+  });
+}
+document.querySelectorAll(".pill").forEach(p => p.onclick = () => { document.querySelectorAll(".pill").forEach(x => x.classList.remove("on")); p.classList.add("on"); cat = p.dataset.cat; applyFilter(); });
+$("#q").oninput = (e) => { query = e.target.value.toLowerCase().trim(); applyFilter(); };
+$("#themeBtn").onclick = () => { const r = document.documentElement; const dark = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = dark ? "light" : "dark"; };
+
+// ─────────────── Demos (defined as hoisted functions below) ───────────────
+var DEMOS = {};
+</script>
+<script>
+// Demos need DEMOS to exist before cards render, so cards are re-rendered for demo hosts here.
+(function () {
+  const esc = (s) => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  DEMOS.commit = function (d) {
+    d.innerHTML = '<h4>▶ Commit simulator — what the three hooks do</h4>' +
+      '<div class="row"><label>Branch <input type="text" class="br" value="test/KT-3-dashboard-task-list" size="28"></label>' +
+      '<label>Staged test files <input type="number" class="tf" value="4" min="0" max="50" style="width:70px"></label>' +
+      '<label>New it()/test() lines <input type="number" class="tc" value="21" min="0" max="500" style="width:80px"></label>' +
+      '<label>Repo total cases <input type="number" class="tt" value="21" min="0" max="2000" style="width:80px"></label>' +
+      '<button class="btn primary go" type="button">git commit</button></div><div class="out"></div>';
+    const out = d.querySelector(".out");
+    const run = () => {
+      const tf = +d.querySelector(".tf").value, tc = +d.querySelector(".tc").value, tt = +d.querySelector(".tt").value, br = d.querySelector(".br").value;
+      let o = "";
+      if (tf > 0) {
+        o += "pre-commit:  Test files staged: " + tf + " | Test cases added: " + tc + "\n";
+        if (tc === 0) { out.innerHTML = esc(o) + '<span class="bad">COMMIT BLOCKED: test files staged but no it()/test() calls found in diff.\n(use git commit --no-verify to bypass)</span>'; return; }
+      } else o += "pre-commit:  no test files staged → nothing to record\n";
+      if (tf > 0) {
+        const m = br.match(/[A-Za-z]+-\d+/); const key = m ? m[0].toUpperCase() : "UNKNOWN";
+        o += "\nprepare-commit-msg appends:\n[STLC-METRICS]\nstoryKey: " + key + "\ntestFilesAdded: " + tf + "\ntestCasesAdded: " + tc + "\ntestFilesTotal: " + tf + "\ntestCasesTotal: " + tt + "\ntimestamp: " + new Date().toISOString().replace(/\.\d+Z/, "Z") + "\n[/STLC-METRICS]\n";
+        if (key === "UNKNOWN") o += "(branch name has no story key → CI/ETL will skip this block)\n";
+      }
+      o += "\npost-commit: Test snapshot → metrics-commits.json updated (total cases: " + tt + ")";
+      out.innerHTML = esc(o).replace("[STLC-METRICS]", '<span class="okc">[STLC-METRICS]').replace("[/STLC-METRICS]", "[/STLC-METRICS]</span>");
+    };
+    d.querySelector(".go").onclick = run; run();
+  };
+
+  DEMOS.guard = function (d) {
+    d.innerHTML = '<h4>▶ Safety-guard tester — same rules as stlc-safety-guard.cjs</h4>' +
+      '<div class="row"><select class="tool"><option>run_in_terminal</option><option>create_file</option><option>replace_string_in_file</option><option>read_file</option></select>' +
+      '<input type="text" class="arg" size="44" value="git push --force origin main" aria-label="command or path">' +
+      '<button class="btn primary go" type="button">Evaluate</button></div>' +
+      '<div class="row"><span class="sub" style="margin:0">Try:</span> <button class="btn ex" type="button">npm test</button> <button class="btn ex" type="button">rm -rf node_modules</button> <button class="btn ex" type="button">lib/store.ts</button> <button class="btn ex" type="button">docs/agentic-stlc/artifacts/KT-3/stlc-state.json</button> <button class="btn ex" type="button">e2e/kt3.spec.ts</button></div><div class="out"></div>';
+    const out = d.querySelector(".out");
+    const READ = ["read_file", "list_dir", "file_search", "grep_search", "open_file", "get_errors", "get_terminal_output", "validate_cves"];
+    const DANGER = [[/rm\s+-rf/i, "Recursive delete detected"], [/git\s+reset\s+--hard/, "Hard git reset — will discard uncommitted changes"], [/git\s+clean\s+-f/i, "git clean -f — will delete untracked files"], [/git\s+push\s+--force/, "Force push — will overwrite remote history"], [/drop\s+table/i, "SQL DROP TABLE detected"]];
+    const PROT = [[/lib[\/\\]store\.ts$/, "lib/store.ts contains seed tasks t1–t5 — changes require design review"], [/lib[\/\\]types\.ts$/, "lib/types.ts defines the core data model — changes require design review"], [/stlc-state\.json$/, "stlc-state.json is the pipeline state file — only the orchestrator should write it"]];
+    const run = () => {
+      const t = d.querySelector(".tool").value, a = d.querySelector(".arg").value;
+      if (READ.indexOf(t) >= 0) { out.innerHTML = '<span class="okc">{}  → allow (fast path: read-only tool, no checks)</span>'; return; }
+      if (t === "run_in_terminal") {
+        for (const [re, why] of DANGER) if (re.test(a)) { out.innerHTML = '<span class="ask">{ permissionDecision: "ask" }\n' + esc(why) + ".\nPlease confirm this is intentional.</span>"; return; }
+        out.innerHTML = '<span class="okc">{}  → allow</span>'; return;
+      }
+      const p = a.replace(/\\/g, "/");
+      for (const [re, why] of PROT) if (re.test(p)) { out.innerHTML = '<span class="ask">{ permissionDecision: "ask" }\nWriting to protected file: ' + esc(a) + "\n" + esc(why) + "</span>"; return; }
+      out.innerHTML = '<span class="okc">{}  → allow</span>' + (/\.(test|spec)\.(ts|js|tsx|jsx)$/.test(a) ? '\n\npostToolUse then logs test_file_created and injects the TC-comment reminder.' : "");
+    };
+    d.querySelector(".go").onclick = run;
+    d.querySelectorAll(".ex").forEach(b => b.onclick = () => { const v = b.textContent; const isPath = v.indexOf("/") >= 0 || v.indexOf(".") >= 0 && v.indexOf(" ") < 0; d.querySelector(".tool").value = isPath ? "create_file" : "run_in_terminal"; d.querySelector(".arg").value = v; run(); });
+    run();
+  };
+
+  DEMOS.slash = function (d) {
+    const sample = { "/stlc-status KT-3": "STLC Pipeline — KT-3\nStarted: 2027-01-01 | v1.0.0\n\nStage                    Status        Artifact\n1 Input Analysis         ✅ completed  01-input-analysis.md\n2 Test Plan              ✅ completed  02-test-plan.md\n3 Test Case Design       ✅ completed  03-test-cases.md\n4 Test Implementation    ✅ completed  04-implementation-log.md\n5 Test Execution         ✅ completed  05-execution-report.md\n6 Defect Triage          ✅ completed  06-defect-report.md\n7 Metrics Dashboard      ✅ completed  07-metrics-summary.md\n8 PR                     ✅ completed  08-pr-description.md",
+      "/stlc-resume KT-3": "Pipeline for KT-3 is already complete.\nUse /stlc-report KT-3 to regenerate the dashboard, or @stlc-orchestrator KT-3 to start a new run.",
+      "/stlc-report KT-3": "Regenerating Stage 7 for KT-3 from stlc-state.json + artifacts (no tests re-run)…\n→ 07-metrics-summary.md, metrics/index.html, metrics-history.json updated" };
+    d.innerHTML = '<h4>▶ Slash-command preview (illustrative output)</h4><div class="row">' + Object.keys(sample).map(k => '<button class="btn sl" type="button">' + k + '</button>').join("") + '</div><div class="out">Pick a command…</div>';
+    d.querySelectorAll(".sl").forEach(b => b.onclick = () => { d.querySelector(".out").textContent = "> " + b.textContent + "\n\n" + sample[b.textContent]; });
+  };
+
+  DEMOS.flow = function (d) {
+    const steps = [
+      ["git commit", "Hooks stamp the commit with an [STLC-METRICS] block and update metrics-commits.json."],
+      ["Merge to main", "Push event triggers STLC Metrics CI."],
+      ["CI: stlc-metrics-ci.yml", "Extracts metric blocks from git log → rewrites metrics-history.json → commits it back → uploads docs/agentic-stlc/metrics."],
+      ["GitHub Pages", "Serves index.html, pipeline-workflow.html, pipeline-features.html and the JSON files."],
+      ["ETL: stlc-metrics-etl.yml", "Daily (00:00 UTC) or manual: parses blocks, POSTs Influx line protocol to /api/v1/push/influx/write with your instance ID + API key secrets."],
+      ["Grafana Prometheus", "Series such as stlc_testCasesTotal{storyKey, commit}; explore them in Grafana Explore."],
+      ["Grafana Infinity dashboard", "Reads pipeline-runs.json / metrics-history.json from Pages for pass/fail, coverage, defects, duration."]
+    ];
+    d.innerHTML = '<h4>▶ Click through the metrics data flow</h4><div class="flowrow"></div><div class="out"></div>';
+    const row = d.querySelector(".flowrow"), out = d.querySelector(".out");
+    steps.forEach((s, i) => {
+      const b = document.createElement("button"); b.className = "fl"; b.type = "button"; b.textContent = s[0];
+      b.onclick = () => { row.querySelectorAll(".fl").forEach(x => x.classList.remove("on")); b.classList.add("on"); out.textContent = s[1]; };
+      row.appendChild(b); if (i < steps.length - 1) { const a = document.createElement("span"); a.className = "arr"; a.textContent = "→"; row.appendChild(a); }
+    });
+    row.querySelector(".fl").click();
+  };
+
+  // Build demos for cards that declared them (cards were created before DEMOS existed)
+  document.querySelectorAll(".card").forEach((c, i) => {
+    const f = F[i]; if (!f.demo) return;
+    const body = c.querySelector(".body"); let d = body.querySelector(".demo");
+    if (!d) { d = document.createElement("div"); d.className = "demo"; body.appendChild(d); }
+    d.innerHTML = ""; DEMOS[f.demo](d);
+  });
+})();
+</script>
+</body>
+</html>
+
+
+
