@@ -1,0 +1,17 @@
+[
+  {
+    "runId": "KT-3-20270101-001",
+    "storyKey": "KT-3",
+    "timestamp": "2027-01-01T14:01:22Z",
+    "testCasesDesigned": 22,
+    "testCasesImplemented": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "coveragePercent": 26.4,
+    "defectsFound": 0,
+    "durationSeconds": 565,
+    "pipelineVersion": "1.0.0"
+  }
+]
+

@@ -74,6 +74,9 @@ Artifacts per story: `docs/agentic-stlc/artifacts/{KEY}/`
 - Deployed automatically to GitHub Pages on every merge to `main`
 - Live URL: `https://{org}.github.io/{repo}/`
 
+### Grafana Dashboard (Infinity data source — no secrets needed)
+Import `docs/agentic-stlc/metrics/grafana-dashboard.json` into Grafana Cloud (Dashboards → New → Import). It reads the JSON files published on GitHub Pages (`metrics-history.json`, `pipeline-runs.json`) through the Infinity plugin (Connections → Add new connection → "Infinity"; leave auth empty, and allow the host `bharath-epam-ui.github.io` if allowed-hosts is enforced). Stage 7 appends each run to `pipeline-runs.json`.
+
 ### Grafana Cloud (Daily ETL)
 The `stlc-metrics-etl.yml` workflow runs daily at midnight UTC, extracts all `[STLC-METRICS]` blocks from git commit history, and pushes them to Grafana Cloud via the InfluxDB write API.
 

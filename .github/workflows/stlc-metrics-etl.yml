@@ -68,14 +68,12 @@ jobs:
             process.exit(0);
           }
 
-          // ── Build Prometheus remote-write payload (protobuf-like text format) ──
-          // Grafana Cloud Mimir accepts the standard Prometheus remote write protocol.
-          // We use the simpler HTTP POST with snappy-compressed protobuf, but since
-          // that requires native deps, we use the OpenMetrics text format via the
-          // Mimir push endpoint that accepts plain text metrics.
-          //
-          // Format: https://<stack>.grafana.net/api/v1/push (OpenMetrics text format)
-          // Each line: metric_name{labels} value timestamp_ms
+          // ── Build InfluxDB line-protocol payload ──
+          // Grafana Cloud Metrics accepts Influx line protocol at /api/v1/push/influx/write
+          // (the Prometheus remote-write endpoint needs snappy protobuf, which plain text is not).
+          // Measurement 'stlc' + field 'testCasesTotal' becomes the metric stlc_testCasesTotal.
+          // No timestamp is sent: Grafana Cloud rejects old samples, so values are stamped on ingest.
+          // Format: measurement,tag=v field=value,field2=value2
           const NUMERIC_FIELDS = [
             'testFilesAdded','testCasesAdded','testFilesTotal','testCasesTotal',
             'passed','failed','skipped','defectsFound','coveragePercent'
@@ -86,15 +84,11 @@ jobs:
             if (!e.storyKey) continue;
             const storyLabel = String(e.storyKey).replace(/[^a-zA-Z0-9_]/g, '_');
             const commitLabel = String(e.commit || 'unknown').slice(0, 8);
-            const tsMs = e.timestamp || Date.now();
-            for (const field of NUMERIC_FIELDS) {
-              if (e[field] === undefined || isNaN(e[field])) continue;
-              lines.push(
-                'stlc_' + field +
-                '{storyKey=\"' + storyLabel + '\",commit=\"' + commitLabel + '\"} ' +
-                Math.round(e[field]) + ' ' + tsMs
-              );
-            }
+            const fields = NUMERIC_FIELDS
+              .filter(f => e[f] !== undefined && !isNaN(e[f]))
+              .map(f => f + '=' + Number(e[f]));
+            if (fields.length === 0) continue;
+            lines.push('stlc,storyKey=' + storyLabel + ',commit=' + commitLabel + ' ' + fields.join(','));
           }
 
           if (lines.length === 0) {
@@ -116,13 +110,12 @@ jobs:
 
           const req = https.request({
             hostname: url.hostname,
-            path: url.pathname + (url.search || ''),
+            path: '/api/v1/push/influx/write',
             method: 'POST',
             headers: {
               'Authorization': 'Basic ' + credentials,
               'Content-Type': 'text/plain',
-              'Content-Length': body.length,
-              'X-Scope-OrgID': process.env.GRAFANA_INSTANCE_ID
+              'Content-Length': body.length
             }
           }, res => {
             let data = '';
@@ -138,7 +131,7 @@ jobs:
           });
 
           req.on('error', err => {
-            console.error('Grafana push error:', err.message);
+            console.error('Grafana push error:', err.code || '', err.message || '', (err.errors || []).map(x => x.code + ' ' + x.address).join('; '), 'host=' + url.hostname);
             process.exit(1);
           });
 
