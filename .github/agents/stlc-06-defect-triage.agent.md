@@ -6,8 +6,13 @@ description: >
   and root cause (code/test/environment), and issues a Go/No-Go verdict.
   Uses #stlc-skill-defect-analysis. Pauses for user approval before Stage 7.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+model: claude-sonnet-4-5
 ---
 
 ## Summary

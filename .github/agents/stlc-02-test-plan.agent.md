@@ -5,8 +5,13 @@ description: >
   Reads the input analysis and produces a comprehensive test plan
   covering strategy, scope, risk-based priorities, and test type coverage.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+model: claude-sonnet-4-5
 ---
 
 ## Summary
@@ -19,6 +24,7 @@ Stage 2 of the Agentic STLC pipeline. Produces a risk-based test plan aligned to
 Read:
 1. `docs/agentic-stlc/artifacts/{KEY}/01-input-analysis.md` — full content
 2. `manual-tests/test-cases.md` — to understand existing manual coverage
+3. `docs/agentic-stlc/memory/stlc-memory.md` — apply any relevant `[MEMORY: RULE-NN]` constraints to scope and risk decisions
 
 ---
 

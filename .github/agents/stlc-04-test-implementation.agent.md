@@ -6,9 +6,17 @@ description: >
   and Playwright E2E tests. Uses #stlc-skill-test-code-quality for Next.js App Router
   patterns, Playwright reliability rules, and AAA templates.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
-  - "#execute/runInTerminal"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - replace_string_in_file
+  - run_in_terminal
+  - get_terminal_output
+  - get_errors
+model: claude-sonnet-4-5
 ---
 
 ## Summary

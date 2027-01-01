@@ -6,9 +6,17 @@ description: >
   Creates config files, test fixtures, and git hooks.
   Run ONCE per repo before the first pipeline run — never called by the orchestrator.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
-  - "#execute/runInTerminal"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - replace_string_in_file
+  - run_in_terminal
+  - get_terminal_output
+  - get_errors
+model: claude-sonnet-4-5
 ---
 
 You are the STLC one-time setup agent. Your job is to prepare the kata-taskmanager repo for the full STLC test suite. Run this agent ONCE before the first pipeline run.
@@ -307,6 +315,8 @@ Run:
 ```bash
 git config core.hooksPath .githooks
 chmod +x .githooks/pre-commit .githooks/prepare-commit-msg .githooks/post-commit
+```
+> **Windows users**: run the `chmod` line in Git Bash, not PowerShell. Git Bash ships with Windows Git and supports `chmod`.
 ```
 
 ### Step 10 — Create STLC directory structure

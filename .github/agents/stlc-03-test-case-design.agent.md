@@ -7,8 +7,13 @@ description: >
   edge case identification and equivalence partitioning.
   Pauses for user approval before Stage 4 begins.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+model: claude-sonnet-4-5
 ---
 
 ## Summary

@@ -24,9 +24,9 @@ const ARTIFACTS_BASE = path.join(process.cwd(), 'docs', 'agentic-stlc', 'artifac
 
 // Skip all tools that are not relevant for the 3 event types we care about
 const RELEVANT_TOOLS = new Set([
-  'create_file', '#edit/createFile', 'Write',          // file creation
-  'insert_edit_into_file', '#edit/editFiles', 'Edit',  // file edits
-  'run_in_terminal', '#execute/runInTerminal', 'Bash', // test runs
+  'create_file',                                              // file creation
+  'insert_edit_into_file', 'replace_string_in_file', 'apply_patch', // file edits
+  'run_in_terminal',                                          // test runs
 ]);
 
 function getStoryKey() {
@@ -72,7 +72,7 @@ function main() {
   const storyKey  = getStoryKey();
 
   // --- Event 1: test file created ---
-  if (['create_file', '#edit/createFile', 'Write'].includes(toolName)) {
+  if (['create_file', 'insert_edit_into_file', 'replace_string_in_file', 'apply_patch'].includes(toolName)) {
     const filePath = typeof toolArgs.path === 'string' ? toolArgs.path
       : typeof toolArgs.file_path === 'string' ? toolArgs.file_path : '';
 
@@ -95,7 +95,7 @@ function main() {
   }
 
   // --- Event 3: test suite run ---
-  if (['run_in_terminal', '#execute/runInTerminal', 'Bash'].includes(toolName)) {
+  if (toolName === 'run_in_terminal') {
     const cmd = typeof toolArgs.command === 'string' ? toolArgs.command : '';
     if (/npm\s+(run\s+)?test|jest|playwright/.test(cmd)) {
       appendEntry(storyKey, { ts, event: 'test_run', detail: cmd.slice(0, 100), tool: toolName });

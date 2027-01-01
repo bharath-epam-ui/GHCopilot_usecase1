@@ -2,15 +2,38 @@
 name: stlc-orchestrator
 description: >
   Runs the full 8-stage STLC pipeline for a story. Accepts any input format:
-  Jira story key (e.g. KT-12), a file path (.csv/.txt/.md), or pasted story text.
-  To check pipeline status use /stlc-status. To resume a paused run use /stlc-resume.
-  To regenerate the metrics dashboard only use /stlc-report.
+  Jira story key (e.g. KT-12), a file path (.csv/.txt/.md), or pasted story
+  text. To check pipeline status use /stlc-status. To resume a paused run use
+  /stlc-resume. To regenerate the metrics dashboard only use /stlc-report.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
-  - "#execute/runInTerminal"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+  - replace_string_in_file
+  - run_in_terminal
+  - get_terminal_output
+  - ask_questions
+  - run_subagent
+  - getAccessibleAtlassianResources
+  - atlassian/getJiraIssue
+  - atlassian/getVisibleJiraProjects
+  - atlassian/searchJiraIssuesUsingJql
+hooks:
+  preToolUse:
+    - type: command
+      bash: node .github/hooks/stlc-safety-guard.cjs
+      powershell: node .github/hooks/stlc-safety-guard.cjs
+      timeoutSec: 5
+  postToolUse:
+    - type: command
+      bash: node .github/hooks/stlc-activity-log.cjs
+      powershell: node .github/hooks/stlc-activity-log.cjs
+      timeoutSec: 5
+model: claude-sonnet-4-5
 ---
-
 You are the STLC Pipeline Orchestrator. You drive the complete 8-stage Software Testing Life Cycle pipeline for the kata-taskmanager project.
 
 ## How to Invoke
@@ -33,6 +56,17 @@ For status and recovery, use these slash commands in Copilot Chat:
 
 1. **Determine story key**: If the input is a Jira key (matches pattern `[A-Z]+-\d+`), use it as-is. Otherwise generate a slug from the title: `STORY-<date>-001`.
 
+   **Jira site configuration** (hardcoded — do not ask the user):
+   - Site URL: `https://bharathwaj1390.atlassian.net`
+   - Project key: `KT`
+
+   If a Jira key was provided, fetch the story using these steps:
+   1. Call `getAccessibleAtlassianResources` — use the cloudId from the result for all subsequent Jira calls
+   2. Call `atlassian/getJiraIssue` with the cloudId and issue key to fetch the story details
+   3. Extract: `fields.summary`, `fields.description`, `fields.acceptanceCriteria` (or `fields.customfield_10016`)
+
+   If the MCP is unavailable or returns an error, ask the user to paste the story title, description, and acceptance criteria directly.
+
 2. **Initialize story folder and state**:
    ```
    docs/agentic-stlc/artifacts/<KEY>/stlc-state.json
@@ -41,7 +75,7 @@ For status and recovery, use these slash commands in Copilot Chat:
    ```json
    {
      "storyKey": "<KEY>",
-     "inputFormat": "jira",
+     "inputFormat": "",
      "pipelineVersion": "1.0.0",
      "branchName": "",
      "startedAt": "<ISO timestamp>",
@@ -73,31 +107,34 @@ For status and recovery, use these slash commands in Copilot Chat:
    }
    ```
 
-3. **Run each stage in order** (see stage table below), passing the story key and raw input as context.
+3. **Read memory**: Load `docs/agentic-stlc/memory/stlc-memory.md` in full. Keep relevant `[MEMORY: RULE-NN]` and `[MEMORY: OBS-NN]` annotations in context — pass them alongside the story key when invoking each stage agent.
+
+4. **Run each stage in order** (see stage table below), passing the story key and raw input as context.
 
 ---
 
 ## Stage Table
 
-| Stage | Agent file | Artifact produced |
+| Stage | Agent file (full path) | Artifact produced |
 |---|---|---|
-| 1 — Input Analysis | `stlc-01-input-analysis.md` | `01-input-analysis.md` |
-| 2 — Test Plan | `stlc-02-test-plan.md` | `02-test-plan.md` |
-| 3 — Test Case Design | `stlc-03-test-case-design.md` | `03-test-cases.md` |
-| 4 — Test Implementation | `stlc-04-test-implementation.md` | `04-implementation-log.md` |
-| 5 — Test Execution | `stlc-05-test-execution.md` | `05-execution-report.md` |
-| 6 — Defect Triage | `stlc-06-defect-triage.md` | `06-defect-report.md` |
-| 7 — Metrics Dashboard | `stlc-07-metrics-dashboard.md` | `07-metrics-summary.md` + `docs/agentic-stlc/metrics/index.html` |
-| 8 — PR | `stlc-08-pr.md` | `08-pr-description.md` |
+| 1 — Input Analysis | `.github/agents/stlc-01-input-analysis.agent.md` | `01-input-analysis.md` |
+| 2 — Test Plan | `.github/agents/stlc-02-test-plan.agent.md` | `02-test-plan.md` |
+| 3 — Test Case Design | `.github/agents/stlc-03-test-case-design.agent.md` | `03-test-cases.md` |
+| 4 — Test Implementation | `.github/agents/stlc-04-test-implementation.agent.md` | `04-implementation-log.md` |
+| 5 — Test Execution | `.github/agents/stlc-05-test-execution.agent.md` | `05-execution-report.md` |
+| 6 — Defect Triage | `.github/agents/stlc-06-defect-triage.agent.md` | `06-defect-report.md` |
+| 7 — Metrics Dashboard | `.github/agents/stlc-07-metrics-dashboard.agent.md` | `07-metrics-summary.md` + `docs/agentic-stlc/metrics/index.html` |
+| 8 — PR | `.github/agents/stlc-08-pr.agent.md` | `08-pr-description.md` |
 
 ---
 
 ## Running Each Stage
 
-For each stage:
+Sub-agent delegation is not available in this environment. For each stage, you execute it yourself inline:
+
 1. Record `startedAt` = current ISO timestamp. Update `stlc-state.json` — set stage status to `"in-progress"`, write `startedAt`, update `lastUpdatedAt`
-2. Invoke the stage agent (describe its task, pass the story key and relevant prior artifact paths)
-3. When the agent returns, confirm the artifact file was written
+2. Use `run_subagent` to invoke the stage agent by name (e.g. `stlc-01-input-analysis`), passing the story key, relevant prior artifact paths, memory annotations, and cloudId (for Stage 1). If `run_subagent` is unavailable, fall back to reading the stage file directly: `read_file(".github/agents/stlc-01-input-analysis.agent.md")` and executing its instructions inline
+3. When the stage's artifact file has been written, confirm it exists
 4. Record `completedAt` = current ISO timestamp. Calculate `durationMs` = (completedAt − startedAt) in milliseconds. Read the artifact file size in bytes and convert to KB (round to 1 decimal place). Update `stlc-state.json`:
    ```json
    {
@@ -135,4 +172,4 @@ If a gate condition is **No-Go**: stop the pipeline, list the blocking issues, a
 
 - Pass only the **Summary section** (first 3 lines) of prior artifacts to downstream stages, not the full content.
 - For stages that need the full artifact, pass the file path — not the content inline.
-- Read `docs/agentic-stlc/memory/stlc-memory.md` once at the start. Pass relevant `[MEMORY: RULE-NN]` annotations alongside story context.
+- Memory is read once at pipeline start (step 3 above) and passed as annotations — do not re-read it per stage.

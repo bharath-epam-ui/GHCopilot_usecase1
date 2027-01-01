@@ -6,8 +6,13 @@ description: >
   historical trends) and a text metrics summary. Updates metrics-history.json.
   Uses #stlc-skill-metrics-interpretation. Pauses for user approval before Stage 8.
 tools:
-  - "#search/codebase"
-  - "#edit/createFile"
+  - read_file
+  - list_dir
+  - file_search
+  - grep_search
+  - create_file
+  - insert_edit_into_file
+model: claude-sonnet-4-5
 ---
 
 ## Summary
@@ -236,7 +241,7 @@ Row background: completed = white, failed = `#fee2e2`, pending = `#f8fafc`.
       implemented: <testCasesImplemented>,
       passed:      <testCasesPassed>,
       failed:      <testCasesFailed>,
-      skipped:     <testCasesDesigned - testCasesImplemented>,
+      skipped:     <skipped test count from 05-execution-report.md Jest results table>,
       defects:     <defectsFound>,
       coverageStmt: <statements%>, coverageBranch: <branches%>,
       coverageFn:   <functions%>,  coverageLine:   <lines%>,
